@@ -1,0 +1,93 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=23mm]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{18304B}
+\definecolor{accent}{HTML}{944615}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\raggedright
+\begin{document}
+{\Huge\bfseries Presentation script}\par
+{\small\color{accent}\bfseries Team08 / COSC 221 / Route Finder}\par
+{\LARGE\bfseries\color{ink} Tith Thearaseth (Seth)}\par
+{\large Opening and road graph}\par
+\textbf{Main points}\quad Introduce the question, present the team and explain how an ID lookup differs from a neighbor lookup.\par\medskip
+{\large\bfseries\color{ink} Slides 1--2  /  0:00--0:40}\par
+We built Route Finder to answer an everyday question. If I want to get from Home to Airport, which open roads give me the shortest trip in kilometers? Our town has 10 places and 17 two-way roads. Do you think taking the fewest roads always gives the shortest distance?\par
+{\itshape\color{accent} Point to Home and Airport. Let someone answer before moving on.}\par\medskip
+{\large\bfseries\color{ink} Slides 3--4  /  0:40--1:45}\par
+One long road can cover more kilometers than several short ones. Our main objective is to watch how Dijkstra and A* make their choices. We give them the same start, destination and roads, trace the places they check, and change one road to see how the answer changes.\par
+{\itshape\color{accent} Introduce the five roles in slide order: graph, Dijkstra, A*, detours and interface.}\par\medskip
+{\large\bfseries\color{ink} Slides 5--6  /  1:45--3:10}\par
+Road 6 connects Library and Hospital over 3.4 km. When someone edits road 6, the manager looks it up directly by ID in a dictionary. When searching from Library, we need a different lookup: which places can we reach from here? An adjacency list gives us those neighbors and distances. Because roads run both ways, each endpoint appears in the other's list.\par
+{\itshape\color{accent} Point to the two assignments in shortest\_route. Hand off: Menghour will show how the search uses those distances.}\par\medskip
+\newpage
+{\small\color{accent}\bfseries Team08 / COSC 221 / Route Finder}\par
+{\LARGE\bfseries\color{ink} Sokhom Menghour (Menghour)}\par
+{\large Dijkstra's decision rule}\par
+\textbf{Main points}\quad Explain the priority queue, compare two routes to Park and reconstruct the winning trip.\par\medskip
+{\large\bfseries\color{ink} Slide 7  /  3:10--4:05}\par
+Dijkstra finds shortest paths when road lengths are nonnegative. At Home we have traveled zero kilometers. School costs 2.7 and Park costs 4.2, so the priority queue gives us School first. Going through School to Park costs another 2.5. Should we update Park? The total is 5.2 km, so we keep the existing 4.2 km route. If we find a shorter trip, we update both its distance and its previous stop.\par
+{\itshape\color{accent} Point to the comparison in find\_path. Pause before giving the total.}\par\medskip
+{\large\bfseries\color{ink} Slide 8  /  4:05--4:45}\par
+Watch the places light up. Checking Park does not mean Park belongs in the final trip. The queue tells us where to look next. The previous-stop records tell us how we reached Airport. When Airport comes out of the queue, we trace back through Hospital, Library and School to Home. Reading that path forward gives 13.1 km.\par
+{\itshape\color{accent} Trace the orange line. Hand off: Kheang will keep the roads the same and change how we rank the next place.}\par\medskip
+\newpage
+{\small\color{accent}\bfseries Team08 / COSC 221 / Route Finder}\par
+{\LARGE\bfseries\color{ink} Lim Sokheang (Kheang)}\par
+{\large A* and the search comparison}\par
+\textbf{Main points}\quad Explain the lower bound, work a priority score aloud and distinguish queue removals from runtime.\par\medskip
+{\large\bfseries\color{ink} Slide 9  /  4:45--5:45}\par
+A* adds an estimate of the distance still ahead to the distance already traveled. We count the fewest open roads back from Airport, one layer at a time. School needs at least two roads. The shortest open road is 2.5 km. Any trip from School to Airport must therefore cover at least 5 km. This works using road connections without coordinates.\par
+{\itshape\color{accent} Trace Airport to Library to School. Explain why the two-road count gives a lower bound.}\par\medskip
+{\large\bfseries\color{ink} Slide 10  /  5:45--6:30}\par
+Via School the score is 2.7 plus 5, or 7.7. Via Park it is 4.2 plus three times 2.5, or 11.7. School comes first. Park stays in the queue. The score guides exploration; the final trip length comes from the real road distances.\par
+{\itshape\color{accent} Point to g for the distance already traveled and h for the lower bound.}\par\medskip
+{\large\bfseries\color{ink} Slides 11--12  /  6:30--7:50}\par
+Look at the third choice. Dijkstra checks Park because it has traveled only 4.2 km. A* checks Library. Getting to Library costs 5.9 km, and Airport is one road away, so Library's score is 8.4. That beats Park's 11.7. Both searches still find the same 13.1 km route. Dijkstra took 10 places from the priority queue and A* took 7. A* also did a preliminary hop calculation, so these counts alone cannot tell us which ran faster.\par
+{\itshape\color{accent} Trace row three, then point across the distance table. Hand off to Raboth for road changes.}\par\medskip
+\newpage
+{\small\color{accent}\bfseries Team08 / COSC 221 / Route Finder}\par
+{\LARGE\bfseries\color{ink} Heng Raboth (Raboth)}\par
+{\large Closures, distance edits and detours}\par
+\textbf{Main points}\quad Distinguish a closure from deletion and show how a new weight changes the trip.\par\medskip
+{\large\bfseries\color{ink} Slides 13--14  /  7:50--9:10}\par
+The original trip uses Library--Hospital. If road 6 closes, both searches go from Home through School, Mall and Hospital to Airport. The trip rises from 13.1 to 13.3 km. The record still has its ID and distance. Each search rebuilds the graph using open roads, so the closed flag keeps this connection out in both directions. Reopening it restores the connection.\par
+{\itshape\color{accent} Trace where the paths split at School and rejoin at Hospital. Point to the open-road check.}\par\medskip
+{\large\bfseries\color{ink} Slide 15  /  9:10--9:40}\par
+Start this example with every road open. Change Home--School from 2.7 km to 8.1 km. We can still use it, but now the shorter trip goes through Park and Mall for 14.4 km. This shows how route choice responds both to available connections and to their weights.\par
+{\itshape\color{accent} Hand off: Noreak will show how we make and save an edit through the menu.}\par\medskip
+\newpage
+{\small\color{accent}\bfseries Team08 / COSC 221 / Route Finder}\par
+{\LARGE\bfseries\color{ink} Soth Seihaknoreak (Noreak)}\par
+{\large Interface, live demonstration and testing}\par
+\textbf{Main points}\quad Follow one edit from the terminal to JSON, then restart to prove it persisted.\par\medskip
+{\large\bfseries\color{ink} Slide 16  /  9:40--10:05}\par
+Start the app with python3 main.py. Choices 7 and 8 ask for the same endpoints. The menu tells the road manager which algorithm to use, then displays the places and total distance from the result.\par
+{\itshape\color{accent} Prepare a fresh project folder so the app starts with the original 17 roads.}\par\medskip
+{\large\bfseries\color{ink} Slide 17  /  10:05--12:05}\par
+Let's add a shortcut, find it, then close it. The new direct trip is 5 km. Once the shortcut closes, the road list still contains it and our open network returns to its original size. Now I'll restart to show the closure was saved.\par
+{\itshape\color{accent} Choose 2: Home, Airport, 5, Enter for open. Choose 3: search airport for ID 18. Choose 8: Home to Airport. Choose 4: ID 18, Enter three times, then closed. Choose 6: show 17 open, 1 closed and 62 open km. Exit with 0, restart, then choose 1.}\par\medskip
+{\large\bfseries\color{ink} Slides 18--19  /  12:05--13:00}\par
+In main.py we read input. In routes.py, RoadRecord validates one road and RoadManager manages the collection. That is how we use object-oriented programming. In storage.py we finish writing a temporary JSON file before replacing the working copy. The menu reports success after saving. Our tests cover restarts, rejected input and preserving damaged files.\par
+{\itshape\color{accent} Point to the testing table. Hand back to Menghour for the results.}\par\medskip
+\newpage
+{\small\color{accent}\bfseries Team08 / COSC 221 / Route Finder}\par
+{\LARGE\bfseries\color{ink} Team close}\par
+{\large Results, limitations and next steps}\par
+\textbf{Main points}\quad Give one takeaway per speaker and finish at 15:00.\par\medskip
+{\large\bfseries\color{ink} Slide 20  /  13:00--13:50}\par
+Both algorithms found 13.1 km on the original trip and 13.3 km after closing Library--Hospital. In a fresh sample, adding a 5 km shortcut changed both answers to 5 km. Closing it restored the 13.1 km trip. Changing one thing at a time lets us compare the two searches fairly.\par
+{\itshape\color{accent} Sokhom Menghour presents the results. Point across each row.}\par\medskip
+{\large\bfseries\color{ink} Slide 21  /  13:50--14:30}\par
+We represent one two-way road per pair of places. We minimize kilometers, so a longer road could still be quicker in traffic. JSON suits one editor at a time. One very short road anywhere can also weaken the A* estimate, even if that road is far from our trip.\par
+{\itshape\color{accent} Heng Raboth explains the limitations.}\par\medskip
+{\large\bfseries\color{ink} Slide 22  /  14:30--14:55}\par
+Next we would measure total runtime on larger maps, including A* preparation. We would use identical endpoints and repeat each run. Later we could add one-way roads and travel times so users could compare the shortest and fastest routes.\par
+{\itshape\color{accent} Lim Sokheang presents future work.}\par\medskip
+{\large\bfseries\color{ink} Slide 23  /  14:55--15:00}\par
+Thank you. We're ready for your questions.\par
+{\itshape\color{accent} Tith Thearaseth closes.}\par\medskip
+\end{document}

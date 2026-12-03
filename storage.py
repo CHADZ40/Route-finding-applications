@@ -15,7 +15,7 @@ def load_roads(path: Path) -> RoadManager:
         if not isinstance(data, dict) or not isinstance(data.get("roads"), list):
             raise ValueError("Expected a list of roads.")
         roads = [RoadRecord(row["id"], row["from"], row["to"], row["distance"], row["closed"])
-                 for row in data["roads"]]
+            for row in data["roads"]]
         return RoadManager(roads, data["next_id"])
     except FileNotFoundError:
         return RoadManager()

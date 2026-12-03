@@ -110,6 +110,8 @@
       color: #EEF1F6;
       font: 18px/1.5 Inter, Arial, sans-serif;
       z-index: 20;
+      max-height: 70vh;
+      overflow-y: auto;
       display: none;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     }
@@ -465,6 +467,10 @@
     }
 
     /* Dijkstra visit list */
+    #dijkstra .visit {
+      height: 32px;
+    }
+
     .visits {
       display: flex;
       flex-direction: column;
@@ -682,23 +688,73 @@
     .accent .lead {
       color: #0D1424;
     }
-  
-    .talk-body {margin-top:56px;display:grid;gap:34px}
-    .talk-pair {display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
-    .talk-diagram {width:100%;height:230px;display:block}
-    .talk-body pre {margin:0;white-space:pre-wrap;font-size:26px}
-    .talk-body table {font-size:30px}
-    .talk-body .card p {font-size:31px}
-    .talk-body .result {position:static;margin:0}
-  
+
+    .talk-body {
+      margin-top: 56px;
+      display: grid;
+      gap: 34px
+    }
+
+    .talk-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: start
+    }
+
+    .talk-diagram {
+      width: 100%;
+      height: 230px;
+      display: block
+    }
+
+    .talk-body pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-size: 26px
+    }
+
+    .talk-body table {
+      font-size: 30px
+    }
+
+    .talk-body .card p {
+      font-size: 31px
+    }
+
+    .talk-body .result {
+      position: static;
+      margin: 0
+    }
+
     /* Python snippets use the VS Code Dark+ syntax palette. */
-    .py-keyword { color: #569cd6; }
-    .py-flow { color: #c586c0; }
-    .py-call { color: #dcdcaa; }
-    .py-name { color: #9cdcfe; }
-    .py-type { color: #4ec9b0; }
-    .py-number { color: #b5cea8; }
-    .py-module { color: #d4d4d4; }
+    .py-keyword {
+      color: #569cd6;
+    }
+
+    .py-flow {
+      color: #c586c0;
+    }
+
+    .py-call {
+      color: #dcdcaa;
+    }
+
+    .py-name {
+      color: #9cdcfe;
+    }
+
+    .py-type {
+      color: #4ec9b0;
+    }
+
+    .py-number {
+      color: #b5cea8;
+    }
+
+    .py-module {
+      color: #d4d4d4;
+    }
   </style>
 </head>
 
@@ -766,9 +822,17 @@
           <animateMotion path="M-810 90 L-630 0 L-450 90 L-270 -90 L0 0" dur="2.4s" begin="0s" />
         </circle>
       </svg>
-      <aside><b>0:00–0:15</b> · Hi everyone, we are presenting Route Finder: a simplified Google Maps written in Python. It finds the
-        shortest route between two places on a city map. Watch the orange line: that is the shortest route from Home to
-        the Airport, found by our code. Team: Seth, Menghour, Kheang, Noreak and Raboth.</aside>
+      <aside><b>0:00–0:15 · Opening</b><br>
+        <b>Say:</b> “Hello everyone, we are Team08, and our project is <b>Route Finder</b>.”<br>
+        • <b>What it is:</b> a small, simplified Google Maps written in Python. You give it a start place and a
+        destination; it returns the shortest route and its total distance in km.<br>
+        • <b>Point to the orange line:</b> this is the real answer our program computes for Home → Airport: Home →
+        School → Library → Hospital → Airport, <b>13.1 km</b>.<br>
+        • <b>How:</b> we solve it with two algorithms, <b>Dijkstra</b> and <b>A*</b>. Both always find the shortest
+        route; we compare <i>how</i> each one gets there.<br>
+        • <b>Team:</b> Seth, Menghour, Kheang, Noreak and Raboth. Each of us will present our own part.<br>
+        <b>Transition:</b> “First, let’s look at the problem we are solving.”
+      </aside>
     </section>
     <section id="problem" class="light" data-transition="fade"
       style="display:flex;flex-direction:column;justify-content:space-between">
@@ -796,11 +860,64 @@
           <p class="small">automated tests</p>
         </div>
       </div>
-      <aside><b>0:15–0:40</b> · The question every map app answers: what is the shortest way from A to B? Our Sample City has 10 locations
-        and 17 two-way roads, each with a distance in km. We solve it two ways, Dijkstra and A*, and we check every part
-        with unit tests.</aside>
+      <aside><b>0:15–0:40 · The problem</b><br>
+        <b>Say:</b> “Every map app answers one question: what is the shortest way from A to B? For us, A is Home and B
+        is the Airport.”<br>
+        • <b>Graph vocabulary</b> (point to the subtitle): a <b>node</b> is a place (Home, School, Airport…); an
+        <b>edge</b> is a road between two places; the <b>weight</b> is that road’s distance in km.<br>
+        • <b>10 locations</b> in our Sample City.<br>
+        • <b>17 two-way roads</b>. Each road is saved with an ID, two endpoints, a distance and an open/closed
+        status.<br>
+        • <b>2 algorithms</b>: Dijkstra and A*, run on exactly the same map.<br>
+        • <b>13 automated tests</b> check the routes, adding/editing/deleting roads, saving and loading the JSON file,
+        and rejecting bad input.<br>
+        • <b>Why we need an algorithm:</b> even 10 places can be joined by many different paths. We need a method that
+        is guaranteed to find the best one instead of guessing.<br>
+        <b>Transition:</b> “So what exactly did we want to learn?”
+      </aside>
     </section>
-    <section id="objectives" class="light"><div class="head"><p class="eyebrow rise">Team08 · Objectives</p><h2 class="rise" style="--i:1">How do two searches find the same route?</h2></div><div class="talk-body"><div class="grid3"><div class="card rise" style="--i:2"><h3>Observe</h3><p>Trace which place each algorithm checks next.</p></div><div class="card rise" style="--i:3"><h3>Compare</h3><p>Give both searches the same start, destination and open roads.</p></div><div class="card rise" style="--i:4"><h3>Change the map</h3><p>Close one road and predict the detour before running the search.</p></div></div><p class="lead">A familiar trip from Home to Airport lets us check each decision against a map we can explain.</p></div><aside><b>0:40–1:20</b> · Ask the audience whether the trip with the fewest roads must also be the shortest in kilometers. A single long road can cost more than several short ones. This is why we built a weighted map. Our main objective is to understand the search decisions, with a working road editor so the class can change the problem.</aside></section>
+    <section id="objectives" class="light">
+      <div class="head">
+        <p class="eyebrow rise">Team08 · Objectives</p>
+        <h2 class="rise" style="--i:1">How do two searches find the same route?</h2>
+      </div>
+      <div class="talk-body">
+        <div class="grid3">
+          <div class="card rise" style="--i:2">
+            <h3>Observe</h3>
+            <p>Trace which place each algorithm checks next.</p>
+          </div>
+          <div class="card rise" style="--i:3">
+            <h3>Compare</h3>
+            <p>Give both searches the same start, destination and open roads.</p>
+          </div>
+          <div class="card rise" style="--i:4">
+            <h3>Change the map</h3>
+            <p>Close one road and predict the detour before running the search.</p>
+          </div>
+        </div>
+        <p class="lead">A familiar trip from Home to Airport lets us check each decision against a map we can explain.
+        </p>
+      </div>
+      <aside><b>0:40–1:20 · Objectives</b><br>
+        <b>Ask the audience:</b> “Is the route with the <i>fewest roads</i> always the <i>shortest</i>?” Pause for
+        answers.<br>
+        • <b>Example from our map:</b> Home → School → Library → Airport uses only 3 roads: 2.7 + 3.2 + 8.2 = <b>14.1
+          km</b>.<br>
+        &nbsp;&nbsp;Home → School → Library → Hospital → Airport uses 4 roads: 2.7 + 3.2 + 3.4 + 3.8 = <b>13.1
+          km</b>.<br>
+        &nbsp;&nbsp;More roads, but 1 km shorter, because the Library–Airport road (8.2 km) is long. This is why every
+        road needs a weight and why simply counting roads is not enough.<br>
+        <b>Three objectives (one per card):</b><br>
+        • <b>Observe:</b> trace which place each algorithm checks next, step by step.<br>
+        • <b>Compare:</b> give both searches the same start, destination and open roads, so any difference comes only
+        from the algorithm.<br>
+        • <b>Change the map:</b> close one road, predict the detour, then run the search to check our prediction.<br>
+        <b>Say:</b> “Our main goal is to <i>understand</i> why each search makes each decision. We also built a road
+        editor so anyone can add, edit, delete or close roads and change the problem live.”<br>
+        <b>Transition:</b> “Here is how we divided the work.”
+      </aside>
+    </section>
     <section id="team" data-transition="fade" style="display:flex;flex-direction:column;gap:56px">
       <div class="head">
         <p class="eyebrow rise">The team</p>
@@ -838,7 +955,19 @@
           <p class="file">routes.py</p>
         </div>
       </div>
-      <aside><b>1:20–1:45</b> · Five members worked on one Route Finder. The final app shares a menu, routing logic and JSON storage.
+      <aside><b>1:20–1:45 · The team</b><br>
+        <b>Say:</b> “Five members built one application. Each of us owns one part.” Go left to right:<br>
+        • <b>01 Seth:</b> graph and data loading. <i>storage.py</i> reads and writes the JSON map file; <i>routes.py</i>
+        turns road records into a graph.<br>
+        • <b>02 Menghour:</b> Dijkstra’s algorithm, which always expands the place with the smallest distance so
+        far.<br>
+        • <b>03 Kheang:</b> A* search, which adds an estimate of the distance still left to the goal.<br>
+        • <b>04 Noreak:</b> the command-line menu in <i>main.py</i>, where users view roads, edit them and ask for
+        routes.<br>
+        • <b>05 Raboth:</b> road closures and detours, so a closed road is skipped and a new route is found.<br>
+        <b>Key point:</b> everything shares one <b>RoadManager</b> class and one JSON file. An edit made in the menu is
+        used by both searches immediately.<br>
+        <b>Transition:</b> “We present in this order, so Seth starts with how the city becomes data.”
       </aside>
     </section>
     <section id="graph" data-transition="fade">
@@ -913,8 +1042,15 @@
       </div>
       <div class="panel">
         <p class="small rise" style="--i:2">Adjacency list: <span class="orange">dict[str, dict[str, float]]</span></p>
-        <p class="code rise" style="--i:2;font-size:21px"><span
-            class="blue">RoadManager.shortest_route</span><br><span class="py-name">a</span> = <span class="py-name">names</span>[<span class="py-name">road</span>.<span class="py-name">start</span>.<span class="py-call">casefold</span>()]<br><span class="py-name">b</span> = <span class="py-name">names</span>[<span class="py-name">road</span>.<span class="py-name">end</span>.<span class="py-call">casefold</span>()]<br><span class="py-name">neighbors</span>[<span class="py-name">a</span>][<span class="py-name">b</span>] = <span class="py-name">neighbors</span>[<span class="py-name">b</span>][<span class="py-name">a</span>] = (<br>        <span class="py-name">road</span>.<span class="py-name">distance</span><br>    )
+        <p class="code rise" style="--i:2;font-size:21px"><span class="blue">RoadManager.shortest_route</span><br><span
+            class="py-name">a</span> = <span class="py-name">names</span>[<span class="py-name">road</span>.<span
+            class="py-name">start</span>.<span class="py-call">casefold</span>()]<br><span
+            class="py-name">b</span> = <span class="py-name">names</span>[<span class="py-name">road</span>.<span
+            class="py-name">end</span>.<span class="py-call">casefold</span>()]<br><span
+            class="py-name">neighbors</span>[<span class="py-name">a</span>][<span class="py-name">b</span>] = <span
+            class="py-name">neighbors</span>[<span class="py-name">b</span>][<span
+            class="py-name">a</span>] = (<br>        <span class="py-name">road</span>.<span
+            class="py-name">distance</span><br>    )
         </p>
         <div class="chips rise" style="--i:4">
           <div class="chip">
@@ -931,16 +1067,131 @@
           </div>
         </div>
       </div>
-      <aside><b>1:45–2:25</b> · Seth: Start with one road record: Home, School, 2.7 km. The first two lines look up the endpoint names
-        consistently even when someone types different capitalization. The last line creates two entries because the
-        road runs both ways. The search can now look up just the neighbors of Home. The dictionary of records serves a
-        different purpose: looking up a road by ID when the user edits it.</aside>
+      <aside><b>1:45–2:25 · Seth — Road graph</b><br>
+        <b>Say:</b> “To a computer, a city map is a weighted graph.”<br>
+        • <b>Point to the map:</b> the 10 dots are places (nodes), the 17 lines are roads (edges), and the small numbers
+        are distances in km (weights).<br>
+        • <b>Data structure: adjacency list</b>, a dictionary of dictionaries: <i>dict[str, dict[str, float]]</i>.<br>
+        &nbsp;&nbsp;Example: neighbors["Home"] = {"School": 2.7, "Park": 4.2}. In one lookup the search asks “where can
+        I go from Home, and how far is each road?”<br>
+        <b>Walk through the code, line by line:</b><br>
+        • Lines 1–2: <i>names[road.start.casefold()]</i> looks up each endpoint in lowercase, so “home”, “Home” and
+        “HOME” all mean the same place.<br>
+        • Last line: <i>neighbors[a][b] = neighbors[b][a] = road.distance</i> writes the road twice, once in each
+        direction, because every road is two-way.<br>
+        • This line only runs <b>if the road is not closed</b>. That one check is what makes closures work later
+        (Raboth’s part).<br>
+        • The graph is <b>rebuilt every time</b> a route is requested, so any edit takes effect immediately.<br>
+        <b>Chips:</b> 10 locations, 17 roads, km as edge weights.<br>
+        <b>Transition:</b> “But where does each road come from? From a road record.”
+      </aside>
     </section>
-    <section id="record" class=""><div class="head"><p class="eyebrow rise">01 · Seth — Data model</p><h2 class="rise" style="--i:1">One road record serves two lookups</h2></div><div class="talk-body"><svg class="talk-diagram rise" role="img" aria-label="Record 6 connects Library and Hospital over 3.4 km." viewBox="0 0 1660 230"><path d="M130.0 100H820.0" stroke="#FF8A3D" stroke-width="7"/><text x="475.0" y="70" fill="#8DB4FF" text-anchor="middle" font-size="30">identifies</text><path d="M820.0 100H1510.0" stroke="#FF8A3D" stroke-width="7"/><text x="1165.0" y="70" fill="#8DB4FF" text-anchor="middle" font-size="30">distance</text><circle cx="130.0" cy="100" r="17" fill="#FF8A3D"/><text x="130.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">Road ID 6</text><circle cx="820.0" cy="100" r="17" fill="#FF8A3D"/><text x="820.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">Library ↔ Hospital</text><circle cx="1510.0" cy="100" r="17" fill="#FF8A3D"/><text x="1510.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">3.4 km</text></svg><div class="grid3"><div class="card rise" style="--i:2"><h3>Edit by ID</h3><p>RoadManager keeps a dictionary keyed by the unique road ID.</p></div><div class="card rise" style="--i:3"><h3>Search by neighbor</h3><p>An adjacency list stores the open neighbors of each place and their distances.</p></div><div class="card rise" style="--i:4"><h3>Validate on entry</h3><p>RoadRecord checks that endpoints differ and distance is positive and finite.</p></div></div></div><aside><b>2:25–3:10</b> · Point to ID 6. Editing a dictionary entry is a direct lookup. During a search we need a different lookup: which roads leave Library? The adjacency list answers that without scanning the entire road list at every step. The manager builds it again for each route, so edits take effect immediately.</aside></section>
-    <section id="dijkstra-rule" class=""><div class="head"><p class="eyebrow rise">02 · Menghour — Dijkstra</p><h2 class="rise" style="--i:1">Choose the smallest distance traveled so far</h2></div><div class="talk-body"><svg class="talk-diagram rise" role="img" aria-label="Home through School to Park costs 5.2 km." viewBox="0 0 1660 230"><path d="M130.0 100H820.0" stroke="#FF8A3D" stroke-width="7"/><text x="475.0" y="70" fill="#8DB4FF" text-anchor="middle" font-size="30">2.7 km</text><path d="M820.0 100H1510.0" stroke="#FF8A3D" stroke-width="7"/><text x="1165.0" y="70" fill="#8DB4FF" text-anchor="middle" font-size="30">2.5 km</text><circle cx="130.0" cy="100" r="17" fill="#FF8A3D"/><text x="130.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">Home</text><circle cx="820.0" cy="100" r="17" fill="#FF8A3D"/><text x="820.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">School</text><circle cx="1510.0" cy="100" r="17" fill="#FF8A3D"/><text x="1510.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">Park</text></svg><div class="talk-pair"><div class="card"><h3>find_path · checking a neighbor</h3><pre class="code"><span class="py-name">candidate</span> = <span class="py-name">traveled</span> + <span class="py-name">length</span>
+    <section id="record" class="">
+      <div class="head">
+        <p class="eyebrow rise">01 · Seth — Data model</p>
+        <h2 class="rise" style="--i:1">One road record serves two lookups</h2>
+      </div>
+      <div class="talk-body"><svg class="talk-diagram rise" role="img"
+          aria-label="Record 6 connects Library and Hospital over 3.4 km." viewBox="0 0 1660 230">
+          <path d="M130.0 100H820.0" stroke="#FF8A3D" stroke-width="7" /><text x="475.0" y="70" fill="#8DB4FF"
+            text-anchor="middle" font-size="30">identifies</text>
+          <path d="M820.0 100H1510.0" stroke="#FF8A3D" stroke-width="7" /><text x="1165.0" y="70" fill="#8DB4FF"
+            text-anchor="middle" font-size="30">distance</text>
+          <circle cx="130.0" cy="100" r="17" fill="#FF8A3D" /><text x="130.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">Road ID 6</text>
+          <circle cx="820.0" cy="100" r="17" fill="#FF8A3D" /><text x="820.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">Library ↔ Hospital</text>
+          <circle cx="1510.0" cy="100" r="17" fill="#FF8A3D" /><text x="1510.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">3.4 km</text>
+        </svg>
+        <div class="grid3">
+          <div class="card rise" style="--i:2">
+            <h3>Edit by ID</h3>
+            <p>RoadManager keeps a dictionary keyed by the unique road ID.</p>
+          </div>
+          <div class="card rise" style="--i:3">
+            <h3>Search by neighbor</h3>
+            <p>An adjacency list stores the open neighbors of each place and their distances.</p>
+          </div>
+          <div class="card rise" style="--i:4">
+            <h3>Validate on entry</h3>
+            <p>RoadRecord checks that endpoints differ and distance is positive and finite.</p>
+          </div>
+        </div>
+      </div>
+      <aside><b>2:25–3:10 · Seth — Data model</b><br>
+        <b>Say:</b> “Each road is stored as a <b>RoadRecord</b> with five fields: id, start, end, distance and
+        closed.”<br>
+        • <b>Point to the diagram:</b> Record <b>6</b> connects <b>Library ↔ Hospital</b> and is <b>3.4 km</b> long.<br>
+        <b>One record answers two different questions, so we keep two structures:</b><br>
+        • <b>Edit by ID:</b> RoadManager keeps a dictionary keyed by road ID. When a user types “edit road 6”, Python
+        finds it in one direct lookup, with no need to scan all 17 roads.<br>
+        • <b>Search by neighbor:</b> during a search the question is different: “which roads leave Library?” The
+        adjacency list from the previous slide answers that in one lookup.<br>
+        <b>Validate on entry:</b> a record checks itself when it is created and rejects bad data:<br>
+        &nbsp;&nbsp;– the ID must be a positive integer;<br>
+        &nbsp;&nbsp;– both place names must be filled in;<br>
+        &nbsp;&nbsp;– the two endpoints must be different (“Home” to “home” is rejected);<br>
+        &nbsp;&nbsp;– the distance must be a positive, finite number (no 0, negative or infinite values);<br>
+        &nbsp;&nbsp;– the status must be open or closed.<br>
+        &nbsp;&nbsp;RoadManager also rejects duplicate IDs and a second road between the same two places.<br>
+        <b>Why it matters:</b> Dijkstra is only correct when no road has a negative length. Checking at entry means bad
+        data never reaches the search.<br>
+        <b>Hand-off:</b> “Now Menghour will show how Dijkstra uses this graph to find the shortest route.”
+      </aside>
+    </section>
+    <section id="dijkstra-rule" class="">
+      <div class="head">
+        <p class="eyebrow rise">02 · Menghour — Dijkstra</p>
+        <h2 class="rise" style="--i:1">Choose the smallest distance traveled so far</h2>
+      </div>
+      <div class="talk-body"><svg class="talk-diagram rise" role="img"
+          aria-label="Home through School to Park costs 5.2 km." viewBox="0 0 1660 230">
+          <path d="M130.0 100H820.0" stroke="#FF8A3D" stroke-width="7" /><text x="475.0" y="70" fill="#8DB4FF"
+            text-anchor="middle" font-size="30">2.7 km</text>
+          <path d="M820.0 100H1510.0" stroke="#FF8A3D" stroke-width="7" /><text x="1165.0" y="70" fill="#8DB4FF"
+            text-anchor="middle" font-size="30">2.5 km</text>
+          <circle cx="130.0" cy="100" r="17" fill="#FF8A3D" /><text x="130.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">Home</text>
+          <circle cx="820.0" cy="100" r="17" fill="#FF8A3D" /><text x="820.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">School</text>
+          <circle cx="1510.0" cy="100" r="17" fill="#FF8A3D" /><text x="1510.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">Park</text>
+        </svg>
+        <div class="talk-pair">
+          <div class="card">
+            <h3>find_path · checking a neighbor</h3>
+            <pre
+              class="code"><span class="py-name">candidate</span> = <span class="py-name">traveled</span> + <span class="py-name">length</span>
 <span class="py-flow">if</span> <span class="py-name">candidate</span> &lt; <span class="py-name">distance</span>.<span class="py-call">get</span>(<span class="py-name">nearby</span>, <span class="py-module">math</span>.<span class="py-name">inf</span>):
     <span class="py-name">distance</span>[<span class="py-name">nearby</span>] = <span class="py-name">candidate</span>
-    <span class="py-name">previous</span>[<span class="py-name">nearby</span>] = <span class="py-name">place</span></pre></div><p class="lead">Direct to Park costs 4.2 km. Going via School costs 5.2 km. The search keeps 4.2 km and its original previous stop.</p></div></div><aside><b>3:10–4:05</b> · Dijkstra solves the shortest-path problem on graphs with nonnegative road lengths. The priority queue always gives us the smallest tentative distance. Try the addition aloud. The update in the snippet happens only when a new route improves the previous best. When Airport comes out of the queue, following previous stops backward gives the winning route.</aside></section>
+    <span class="py-name">previous</span>[<span class="py-name">nearby</span>] = <span class="py-name">place</span></pre>
+          </div>
+          <div class="card">
+            <h3>How it works</h3>
+            <p>1 · Start: Home = 0, put it in a min-heap.<br>2 · Pop the place with the smallest distance so far.<br>3 ·
+              For each road out of it, keep the new distance only if it is shorter.<br>4 · Stop when Airport is popped;
+              follow <i>previous</i> back.</p>
+          </div>
+        </div>
+      </div>
+      <aside><b>3:10–4:05 · Menghour — How Dijkstra works</b><br>
+        <b>Say:</b> “Dijkstra always grows the route from the place that is closest to the start so far.”<br>
+        <b>Walk the four steps on the right card:</b><br>
+        • <b>1 Start:</b> Home has distance 0. Every other place is unknown (infinity). Home goes into a min-heap, a
+        priority queue that always gives back the smallest value first.<br>
+        • <b>2 Pop:</b> take the place with the smallest distance traveled so far. Its distance is now final.<br>
+        • <b>3 Relax:</b> for every road leaving it, compute <i>candidate = traveled + length</i> (left card). Only if
+        the candidate is shorter than what we knew do we save it in <i>distance</i>, remember the stop in
+        <i>previous</i>, and push it on the heap.<br>
+        • <b>4 Stop:</b> when Airport comes off the heap, follow <i>previous</i> back to Home and reverse the list.<br>
+        <b>Example on the diagram:</b> Home → Park directly is 4.2 km. Home → School → Park is 2.7 + 2.5 = 5.2 km. 5.2
+        is not smaller than 4.2, so nothing changes: Park keeps 4.2 km and Home as its previous stop.<br>
+        <b>Why it is correct:</b> all road lengths are positive, so once a place is popped no later route can reach it
+        more cheaply.<br>
+        <b>Transition:</b> “Let’s watch it run on the whole city, and see what it costs.”
+      </aside>
+    </section>
     <section id="dijkstra" data-transition="fade">
       <div class="head">
         <p class="eyebrow rise">02 · Menghour — Dijkstra’s algorithm</p>
@@ -1003,8 +1254,9 @@
         <p class="tag" style="left:890px;top:476px;width:120px">Airport</p>
       </div>
       <div class="panel">
-        <p class="code rise" style="--i:2;font-size:21px"><span
-            class="blue">find_path</span><br><span class="py-name">_</span>, <span class="py-name">traveled</span>, <span class="py-name">place</span> = <span class="py-module">heapq</span>.<span class="py-call">heappop</span>(<span class="py-name">queue</span>)</p>
+        <p class="code rise" style="--i:2;font-size:21px"><span class="blue">find_path</span><br><span
+            class="py-name">_</span>, <span class="py-name">traveled</span>, <span class="py-name">place</span> = <span
+            class="py-module">heapq</span>.<span class="py-call">heappop</span>(<span class="py-name">queue</span>)</p>
         <div class="visits">
           <div class="visit rowin" style="--s:0">
             <p class="vname">1 · Home</p>
@@ -1048,17 +1300,89 @@
           </div>
         </div>
         <div class="result rise" style="--d:5400ms">
-          <p class="mid orange">13.1 km</p>
-          <p class="small">Home → School → Library → Hospital → Airport · 10 locations visited</p>
+          <p class="mid orange">O((V + E) log V)</p>
+          <p class="small">V = 10 places, E = 17 roads. Each heap push/pop costs log V. Here: all 10 places popped.</p>
         </div>
       </div>
-      <aside><b>4:05–4:45</b> · Menghour: The heap gives us the place with the smallest distance so far. From Home, School costs 2.7 km and
-        Park costs 4.2 km. Going to Park through School would cost 5.2 km, so we keep 4.2. When a new trip is shorter,
-        we save its distance and previous stop and push it onto the heap. When Airport comes off the heap, we follow
-        those previous stops backward and reverse the list. Positive road distances make that final 13.1 km route
-        optimal.</aside>
+      <aside><b>4:05–4:45 · Menghour — Dijkstra on Sample City</b><br>
+        <b>How it works (follow the list as it appears):</b><br>
+        • The heap pops places in order of distance from Home: Home 0.0, School 2.7, Park 4.2, Library 5.9, Mall 7.0,
+        Station 7.6, Hospital 9.3, Museum 11.5, Stadium 13.0, Airport 13.1.<br>
+        • Notice it spreads out in <b>every direction</b>, even to Station, Museum and Stadium, which are away from the
+        Airport. Dijkstra has no idea where the goal is; it only knows “closest first”.<br>
+        • Airport is popped last, so we follow <i>previous</i> back: Home → School → Library → Hospital → Airport.<br>
+        <b>Result: time complexity O((V + E) log V)</b><br>
+        • V = number of places (10), E = number of roads (17).<br>
+        • Every road can improve a distance at most once per direction, so the heap receives at most about E pushes, and
+        pops at most that many.<br>
+        • Each push or pop on a binary heap costs O(log V).<br>
+        • So the total is (V + E) heap operations × log V = <b>O((V + E) log V)</b>. Memory is O(V + E) for the distance
+        table, the previous table and the heap.<br>
+        • On Sample City it popped <b>all 10 places</b> before reaching Airport.<br>
+        <b>Transition:</b> “Can we avoid exploring the far side of the city? That is what Kheang’s A* does.”
+      </aside>
     </section>
-    <section id="astar-rule" class=""><div class="head"><p class="eyebrow rise">03 · Kheang — A*</p><h2 class="rise" style="--i:1">Estimate the kilometers still to travel</h2></div><div class="talk-body"><svg class="talk-diagram rise" role="img" aria-label="Counting outward from Airport puts Library one hop away and School two hops away." viewBox="0 0 1660 230"><path d="M130.0 100H820.0" stroke="#FF8A3D" stroke-width="7"/><text x="475.0" y="70" fill="#8DB4FF" text-anchor="middle" font-size="30">1 road back</text><path d="M820.0 100H1510.0" stroke="#FF8A3D" stroke-width="7"/><text x="1165.0" y="70" fill="#8DB4FF" text-anchor="middle" font-size="30">2 roads back</text><circle cx="130.0" cy="100" r="17" fill="#FF8A3D"/><text x="130.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">Airport</text><circle cx="820.0" cy="100" r="17" fill="#FF8A3D"/><text x="820.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">Library</text><circle cx="1510.0" cy="100" r="17" fill="#FF8A3D"/><text x="1510.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">School</text></svg><table><thead><tr><th>First stop</th><th>Distance from Home</th><th>Fewest roads left × 2.5 km</th><th>Priority</th></tr></thead><tbody><tr><td>School</td><td>2.7 km</td><td>2 × 2.5 = 5 km</td><td>7.7</td></tr><tr><td>Park</td><td>4.2 km</td><td>3 × 2.5 = 7.5 km</td><td>11.7</td></tr></tbody></table><p class="lead">A* checks the smallest estimated total first. School stays promising even without map coordinates.</p></div><aside><b>4:45–5:45</b> · Explain the backward breadth-first search. Its queue visits neighbors one layer at a time. Every possible trip must use at least that many roads, and every open road is at least as long as the shortest one. Multiplying gives a lower bound. The 7.7 is a priority score, not a prediction that the final route will be exactly 7.7 km.</aside></section>
+    <section id="astar-rule" class="">
+      <div class="head">
+        <p class="eyebrow rise">03 · Kheang — A*</p>
+        <h2 class="rise" style="--i:1">Estimate the kilometers still to travel</h2>
+      </div>
+      <div class="talk-body"><svg class="talk-diagram rise" role="img"
+          aria-label="Counting outward from Airport puts Library one hop away and School two hops away."
+          viewBox="0 0 1660 230">
+          <path d="M130.0 100H820.0" stroke="#FF8A3D" stroke-width="7" /><text x="475.0" y="70" fill="#8DB4FF"
+            text-anchor="middle" font-size="30">1 road back</text>
+          <path d="M820.0 100H1510.0" stroke="#FF8A3D" stroke-width="7" /><text x="1165.0" y="70" fill="#8DB4FF"
+            text-anchor="middle" font-size="30">2 roads back</text>
+          <circle cx="130.0" cy="100" r="17" fill="#FF8A3D" /><text x="130.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">Airport</text>
+          <circle cx="820.0" cy="100" r="17" fill="#FF8A3D" /><text x="820.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">Library</text>
+          <circle cx="1510.0" cy="100" r="17" fill="#FF8A3D" /><text x="1510.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">School</text>
+        </svg>
+        <table>
+          <thead>
+            <tr>
+              <th>First stop</th>
+              <th>Distance from Home</th>
+              <th>Fewest roads left × 2.5 km</th>
+              <th>Priority</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>School</td>
+              <td>2.7 km</td>
+              <td>2 × 2.5 = 5 km</td>
+              <td>7.7</td>
+            </tr>
+            <tr>
+              <td>Park</td>
+              <td>4.2 km</td>
+              <td>3 × 2.5 = 7.5 km</td>
+              <td>11.7</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="lead">How it works: ① count the fewest roads back from Airport (BFS) ② estimate = roads left × 2.5 km
+          ③ pop the smallest <i>traveled + estimate</i>, then update neighbors like Dijkstra.</p>
+      </div>
+      <aside><b>4:45–5:45 · Kheang — How A* works</b><br>
+        <b>Say:</b> “A* is Dijkstra plus a guess of how far is still left to the goal.”<br>
+        <b>Step ① Count hops back from the goal:</b> a breadth-first search starts at Airport and visits neighbors one
+        layer at a time. Library is 1 road away, School is 2 roads away (top diagram).<br>
+        <b>Step ② Turn hops into kilometers:</b> the shortest open road in the city is 2.5 km. Every trip needs at least
+        that many roads, and each road is at least 2.5 km, so <i>hops × 2.5 km</i> can never be more than the real
+        distance left. This is what makes A* still return the shortest route.<br>
+        <b>Step ③ Search:</b> same heap and same updates as Dijkstra, but the heap is ordered by <i>traveled +
+          estimate</i> instead of traveled only.<br>
+        <b>Walk the table:</b> School: 2.7 + 2 × 2.5 = <b>7.7</b>. Park: 4.2 + 3 × 2.5 = <b>11.7</b>. School has the
+        smaller score, so A* checks it first and Park waits.<br>
+        <b>Note:</b> 7.7 is a priority score, not a prediction of the final route length.<br>
+        <b>Transition:</b> “Here is what that does on the whole map.”
+      </aside>
+    </section>
     <section id="astar" data-transition="fade">
       <div class="head">
         <p class="eyebrow rise">03 · Kheang — A* search</p>
@@ -1132,7 +1456,11 @@
       </div>
       <div class="panel">
         <p class="code rise" style="--i:2;font-size:21px"><span class="blue">astar_estimates →
-            find_path</span><br><span class="py-name">hops</span>[<span class="py-name">nearby</span>] = <span class="py-name">hops</span>[<span class="py-name">place</span>] + <span class="py-number">1</span><br><br><span class="py-name">priority</span> = (<br>        <span class="py-name">candidate</span> + <span class="py-name">estimate</span>.<span class="py-call">get</span>(<span class="py-name">nearby</span>, <span class="py-number">0.0</span>)<br>    )
+            find_path</span><br><span class="py-name">hops</span>[<span class="py-name">nearby</span>] = <span
+            class="py-name">hops</span>[<span class="py-name">place</span>] + <span
+            class="py-number">1</span><br><br><span class="py-name">priority</span> = (<br>        <span
+            class="py-name">candidate</span> + <span class="py-name">estimate</span>.<span
+            class="py-call">get</span>(<span class="py-name">nearby</span>, <span class="py-number">0.0</span>)<br>    )
         </p>
         <div class="stats" style="gap:48px">
           <div class="stat rise" style="--i:3;flex:1">
@@ -1145,21 +1473,75 @@
           </div>
         </div>
         <div class="result rise" style="--d:3600ms">
-          <p class="mid">Same 13.1 km route</p>
-          <p class="small">Each remaining road costs at least 2.5 km on this sample map.</p>
+          <p class="mid">O(V + E) + O((V + E) log V)</p>
+          <p class="small">BFS estimate first, then the same heap search. Worst case = Dijkstra, but here only 7 of 10
+            places popped.</p>
         </div>
       </div>
-      <aside><b>5:45–6:30</b> · Kheang: Starting at Airport, a breadth-first search counts the fewest open roads needed from each place.
-        Multiply that count by the shortest open road to get a lower bound in kilometers. From Home via School, the
-        score is 2.7 + 2 × 2.5 = 7.7. Via Park it is 4.2 + 3 × 2.5 = 11.7. School is checked first and Park stays in the
-        queue. The 7 and 10 counts refer to the priority queue search. Computing the A* estimates also takes work.
+      <aside><b>5:45–6:30 · Kheang — A* on Sample City</b><br>
+        <b>How it works (follow the animation):</b><br>
+        • A* pops Home, School, Library, Park, Hospital, Mall, then Airport, and stops.<br>
+        • Station, Museum and Stadium stay grey: their estimates show they lead away from Airport, so their scores never
+        become the smallest before Airport is reached.<br>
+        • It returns the same shortest route as Dijkstra: Home → School → Library → Hospital → Airport.<br>
+        <b>Result: time complexity O(V + E) + O((V + E) log V) = O((V + E) log V)</b><br>
+        • <b>Preparation:</b> the BFS from Airport touches every place and road once: O(V + E).<br>
+        • <b>Main search:</b> the same heap operations as Dijkstra, so in the worst case O((V + E) log V).<br>
+        • Adding them, the big-O is the <b>same as Dijkstra</b>. A good estimate does not change the worst case; it
+        reduces how much work is done in practice.<br>
+        • <b>Point to the stats:</b> 10 places popped by Dijkstra vs <b>7 by A*</b>, 30% fewer, but A* also paid for the
+        BFS first.<br>
+        <b>Transition:</b> “Let’s compare the two orders side by side.”
       </aside>
     </section>
-    <section id="queue-trace" class="light"><div class="head"><p class="eyebrow rise">02 + 03 · Menghour and Kheang</p><h2 class="rise" style="--i:1">The searches diverge after School</h2></div><div class="talk-body"><table><thead><tr><th>Next choice</th><th>Dijkstra · distance traveled</th><th>A* · traveled + estimate</th></tr></thead><tbody><tr><td>1</td><td>Home · 0.0</td><td>Home · 7.5</td></tr><tr><td>2</td><td>School · 2.7</td><td>School · 7.7</td></tr><tr><td>3</td><td>Park · 4.2</td><td>Library · 8.4</td></tr><tr><td>4</td><td>Library · 5.9</td><td>Park · 11.7</td></tr></tbody></table><p class="lead">At Library, A* already knows Airport is only one road away. Its score is 5.9 + 2.5 = 8.4.</p></div><aside><b>6:30–7:20</b> · Walk the audience through the third row. Dijkstra has reached Park more cheaply than Library. A* can justify trying Library first because of the connection from Library to Airport. Neither algorithm commits to a final route here. Both continue updating distances. The direct Library–Airport road is long enough that going through Hospital still wins.</aside></section>
+    <section id="queue-trace" class="light">
+      <div class="head">
+        <p class="eyebrow rise">02 + 03 · Menghour and Kheang</p>
+        <h2 class="rise" style="--i:1">The searches diverge after School</h2>
+      </div>
+      <div class="talk-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Next choice</th>
+              <th>Dijkstra · distance traveled</th>
+              <th>A* · traveled + estimate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Home · 0.0</td>
+              <td>Home · 7.5</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>School · 2.7</td>
+              <td>School · 7.7</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>Park · 4.2</td>
+              <td>Library · 8.4</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>Library · 5.9</td>
+              <td>Park · 11.7</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="lead">At Library, A* already knows Airport is only one road away. Its score is 5.9 + 2.5 = 8.4.</p>
+      </div>
+      <aside><b>6:30–7:20</b> · Walk the audience through the third row. Dijkstra has reached Park more cheaply than
+        Library. A* can justify trying Library first because of the connection from Library to Airport. Neither
+        algorithm commits to a final route here. Both continue updating distances. The direct Library–Airport road is
+        long enough that going through Hospital still wins.</aside>
+    </section>
     <section id="benchmark" class="light" data-transition="fade" style="display:flex;flex-direction:column;gap:56px">
       <div class="head">
         <p class="eyebrow rise">03 · Kheang — Route comparison</p>
-        <h2 class="rise" style="--i:1">Two searches, the same shortest distance</h2>
+        <h2 class="rise" style="--i:1">Same worst-case complexity, less work for A* here</h2>
       </div>
       <div style="display:flex;gap:48px">
         <div class="rise" style="--i:2;display:flex;flex-direction:column;gap:16px;width:480px">
@@ -1219,44 +1601,56 @@
           </svg>
         </div>
         <div class="rise" style="--i:4;display:flex;flex-direction:column;gap:20px;width:592px;margin-left:16px">
-          <p class="small"><b>Sample City</b> · shortest trips from Home</p>
-          <table style="font-size:24px;color:#0D1424">
+          <p class="small"><b>Time complexity</b> · V = places, E = roads</p>
+          <table style="font-size:22px;color:#0D1424;white-space:nowrap">
             <tr>
-              <th>Destination</th>
+              <th>Step</th>
               <th>Dijkstra</th>
               <th>A*</th>
             </tr>
             <tr>
-              <td>School</td>
-              <td>2.7 km</td>
-              <td>2.7 km</td>
+              <td>Preparation</td>
+              <td>none</td>
+              <td>BFS · O(V + E)</td>
             </tr>
             <tr>
-              <td>Park</td>
-              <td>4.2 km</td>
-              <td>4.2 km</td>
+              <td>Main search</td>
+              <td>O((V + E) log V)</td>
+              <td>O((V + E) log V)</td>
             </tr>
             <tr>
-              <td>Library</td>
-              <td>5.9 km</td>
-              <td>5.9 km</td>
+              <td><b>Total</b></td>
+              <td><b>O((V + E) log V)</b></td>
+              <td><b>O((V + E) log V)</b></td>
             </tr>
             <tr>
-              <td>Hospital</td>
-              <td>9.3 km</td>
-              <td>9.3 km</td>
+              <td>Memory</td>
+              <td>O(V + E)</td>
+              <td>O(V + E)</td>
             </tr>
             <tr>
-              <td>Airport</td>
-              <td>13.1 km</td>
-              <td>13.1 km</td>
+              <td>Places popped*</td>
+              <td>10</td>
+              <td>7</td>
             </tr>
           </table>
-          <p class="small">The grids illustrate search priorities. The table uses distances from the sample roads.</p>
+          <p class="small">* Home → Airport on Sample City (V = 10, E = 17). Both return the same shortest route.</p>
         </div>
       </div>
-      <aside><b>7:20–7:50</b> · Both algorithms use the same road distances. Try menu choices 7 and 8 with the same endpoints to reproduce
-        the table.</aside>
+      <aside><b>7:20–7:50 · Kheang — Comparing the two algorithms</b><br>
+        <b>How they differ (left pictures):</b> Dijkstra floods outward in every direction like a growing circle. A*
+        uses its estimate to beam toward the goal, so it explores a narrow band.<br>
+        <b>Result (table), row by row:</b><br>
+        • <b>Preparation:</b> Dijkstra needs none. A* first runs a BFS from the goal: O(V + E).<br>
+        • <b>Main search:</b> both use the same heap: O((V + E) log V) in the worst case.<br>
+        • <b>Total:</b> both are O((V + E) log V), because O(V + E) is smaller than O((V + E) log V) and disappears in
+        big-O.<br>
+        • <b>Memory:</b> both store a distance table, a previous table and a heap: O(V + E).<br>
+        • <b>In practice:</b> on Home → Airport, Dijkstra popped 10 places and A* popped 7.<br>
+        <b>Conclusion:</b> same worst-case complexity and the same shortest route. A* does less search work when its
+        estimate is good, but on a small map the extra BFS can cost as much as it saves.<br>
+        <b>Demo tip:</b> menu choices 7 and 8 run Dijkstra and A* with the same endpoints.
+      </aside>
     </section>
     <section id="blocking" data-transition="fade">
       <div class="head">
@@ -1324,8 +1718,16 @@
         <p class="flag pop" style="left:492px;top:431px;width:116px;--d:300ms">Closed</p>
       </div>
       <div class="panel">
-        <p class="code rise" style="--i:2;font-size:21px"><span
-            class="blue">RoadManager.shortest_route</span><br><span class="py-flow">if</span> <span class="py-keyword">not</span> <span class="py-name">road</span>.<span class="py-name">closed</span>:<br>    <span class="py-name">a</span> = <span class="py-name">names</span>[<span class="py-name">road</span>.<span class="py-name">start</span>.<span class="py-call">casefold</span>()]<br>    <span class="py-name">b</span> = <span class="py-name">names</span>[<span class="py-name">road</span>.<span class="py-name">end</span>.<span class="py-call">casefold</span>()]<br>    <span class="py-name">neighbors</span>[<span class="py-name">a</span>][<span class="py-name">b</span>] = <span class="py-name">neighbors</span>[<span class="py-name">b</span>][<span class="py-name">a</span>] = (<br>        <span class="py-name">road</span>.<span class="py-name">distance</span><br>    )
+        <p class="code rise" style="--i:2;font-size:21px"><span class="blue">RoadManager.shortest_route</span><br><span
+            class="py-flow">if</span> <span class="py-keyword">not</span> <span class="py-name">road</span>.<span
+            class="py-name">closed</span>:<br>    <span class="py-name">a</span> = <span
+            class="py-name">names</span>[<span class="py-name">road</span>.<span class="py-name">start</span>.<span
+            class="py-call">casefold</span>()]<br>    <span class="py-name">b</span> = <span
+            class="py-name">names</span>[<span class="py-name">road</span>.<span class="py-name">end</span>.<span
+            class="py-call">casefold</span>()]<br>    <span class="py-name">neighbors</span>[<span
+            class="py-name">a</span>][<span class="py-name">b</span>] = <span class="py-name">neighbors</span>[<span
+            class="py-name">b</span>][<span class="py-name">a</span>] = (<br>        <span
+            class="py-name">road</span>.<span class="py-name">distance</span><br>    )
         </p>
         <div class="result rise" style="--d:1600ms">
           <p class="mid"><span style="color:#8492AB">13.1</span> → <span class="orange">13.3 km</span></p>
@@ -1333,15 +1735,52 @@
         </div>
         <p class="small rise" style="--d:1900ms">Reopen road 6 to restore the original route.</p>
       </div>
-      <aside><b>7:50–8:30</b> · Raboth: Use option 4 to set road 6, Library–Hospital, to closed. The record still exists and storage saves
+      <aside><b>7:50–8:30</b> · Raboth: Use option 4 to set road 6, Library–Hospital, to closed. The record still exists
+        and storage saves
         the edit. On the next search, this condition skips that road in both directions. Run Home to Airport again: the
         best route now goes through Mall, adding 0.2 km. Reopen road 6 and the original connection is available again.
       </aside>
     </section>
-    <section id="closure-record" class=""><div class="head"><p class="eyebrow rise">04 · Raboth — Closures</p><h2 class="rise" style="--i:1">A closure changes the search graph</h2></div><div class="talk-body"><svg class="talk-diagram rise" role="img" aria-label="Updating record 6 excludes the road from the next search and leads to the Mall detour." viewBox="0 0 1660 230"><path d="M130.0 100H590.0" stroke="#FF8A3D" stroke-width="7"/><text x="360.0" y="70" fill="#8DB4FF" text-anchor="middle" font-size="30">update status</text><path d="M590.0 100H1050.0" stroke="#FF8A3D" stroke-width="7"/><text x="820.0" y="70" fill="#8DB4FF" text-anchor="middle" font-size="30">skip this edge</text><path d="M1050.0 100H1510.0" stroke="#FF8A3D" stroke-width="7"/><text x="1280.0" y="70" fill="#8DB4FF" text-anchor="middle" font-size="30">find detour</text><circle cx="130.0" cy="100" r="17" fill="#FF8A3D"/><text x="130.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">Record 6</text><circle cx="590.0" cy="100" r="17" fill="#FF8A3D"/><text x="590.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">Closed</text><circle cx="1050.0" cy="100" r="17" fill="#FF8A3D"/><text x="1050.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">New search</text><circle cx="1510.0" cy="100" r="17" fill="#FF8A3D"/><text x="1510.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">Via Mall</text></svg><div class="talk-pair"><div class="card"><h3>RoadManager.shortest_route</h3><pre class="code"><span class="py-flow">if</span> <span class="py-keyword">not</span> <span class="py-name">road</span>.<span class="py-name">closed</span>:
+    <section id="closure-record" class="">
+      <div class="head">
+        <p class="eyebrow rise">04 · Raboth — Closures</p>
+        <h2 class="rise" style="--i:1">A closure changes the search graph</h2>
+      </div>
+      <div class="talk-body"><svg class="talk-diagram rise" role="img"
+          aria-label="Updating record 6 excludes the road from the next search and leads to the Mall detour."
+          viewBox="0 0 1660 230">
+          <path d="M130.0 100H590.0" stroke="#FF8A3D" stroke-width="7" /><text x="360.0" y="70" fill="#8DB4FF"
+            text-anchor="middle" font-size="30">update status</text>
+          <path d="M590.0 100H1050.0" stroke="#FF8A3D" stroke-width="7" /><text x="820.0" y="70" fill="#8DB4FF"
+            text-anchor="middle" font-size="30">skip this edge</text>
+          <path d="M1050.0 100H1510.0" stroke="#FF8A3D" stroke-width="7" /><text x="1280.0" y="70" fill="#8DB4FF"
+            text-anchor="middle" font-size="30">find detour</text>
+          <circle cx="130.0" cy="100" r="17" fill="#FF8A3D" /><text x="130.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">Record 6</text>
+          <circle cx="590.0" cy="100" r="17" fill="#FF8A3D" /><text x="590.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">Closed</text>
+          <circle cx="1050.0" cy="100" r="17" fill="#FF8A3D" /><text x="1050.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">New search</text>
+          <circle cx="1510.0" cy="100" r="17" fill="#FF8A3D" /><text x="1510.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">Via Mall</text>
+        </svg>
+        <div class="talk-pair">
+          <div class="card">
+            <h3>RoadManager.shortest_route</h3>
+            <pre
+              class="code"><span class="py-flow">if</span> <span class="py-keyword">not</span> <span class="py-name">road</span>.<span class="py-name">closed</span>:
     <span class="py-name">a</span> = <span class="py-name">names</span>[<span class="py-name">road</span>.<span class="py-name">start</span>.<span class="py-call">casefold</span>()]
     <span class="py-name">b</span> = <span class="py-name">names</span>[<span class="py-name">road</span>.<span class="py-name">end</span>.<span class="py-call">casefold</span>()]
-    <span class="py-name">neighbors</span>[<span class="py-name">a</span>][<span class="py-name">b</span>] = <span class="py-name">neighbors</span>[<span class="py-name">b</span>][<span class="py-name">a</span>] = <span class="py-name">road</span>.<span class="py-name">distance</span></pre></div><p class="lead">The road keeps its ID and distance. Reopen it and both directions become available on the next search.</p></div></div><aside><b>8:30–9:10</b> · Ask what would happen if Home lost every open exit. The search would eventually empty its priority queue and the menu would report that no open route connects the two places. A closure is reversible. Deleting the record is a separate action requiring confirmation.</aside></section>
+    <span class="py-name">neighbors</span>[<span class="py-name">a</span>][<span class="py-name">b</span>] = <span class="py-name">neighbors</span>[<span class="py-name">b</span>][<span class="py-name">a</span>] = <span class="py-name">road</span>.<span class="py-name">distance</span></pre>
+          </div>
+          <p class="lead">The road keeps its ID and distance. Reopen it and both directions become available on the next
+            search.</p>
+        </div>
+      </div>
+      <aside><b>8:30–9:10</b> · Ask what would happen if Home lost every open exit. The search would eventually empty
+        its priority queue and the menu would report that no open route connects the two places. A closure is
+        reversible. Deleting the record is a separate action requiring confirmation.</aside>
+    </section>
     <section id="traffic" data-transition="fade">
       <div class="head">
         <p class="eyebrow rise">04 · Raboth — Road distances</p>
@@ -1410,14 +1849,16 @@
       </div>
       <div class="panel">
         <p class="code rise" style="--i:2">4 · Update road <span class="orange">1</span><br>Home → School<br>Distance →
-          <span class="str">8.1 km</span></p>
+          <span class="str">8.1 km</span>
+        </p>
         <div class="result rise" style="--d:1600ms">
           <p class="mid"><span style="color:#8492AB">13.1</span> → <span class="orange">14.4 km</span></p>
           <p class="small">Home → Park → Mall → Hospital → Airport</p>
         </div>
         <p class="small rise" style="--d:1900ms">Restore road 1 to 2.7 km to repeat the sample trip.</p>
       </div>
-      <aside><b>9:10–9:40</b> · Start with all roads open. Update the Home–School road from 2.7 km to 8.1 km. The shortest route now goes
+      <aside><b>9:10–9:40</b> · Start with all roads open. Update the Home–School road from 2.7 km to 8.1 km. The
+        shortest route now goes
         through Park and Mall.</aside>
     </section>
     <section id="prototype" class="light" data-transition="fade" style="display:flex;flex-direction:column;gap:56px">
@@ -1451,7 +1892,9 @@
         </div>
         <div class="files" style="flex:1">
           <p class="code rise" style="--i:2;font-size:21px"><span class="blue">main.py ·
-              show_route</span><br><span class="py-name">result</span> = <span class="py-name">manager</span>.<span class="py-call">shortest_route</span>(<br>    <span class="py-name">start</span>, <span class="py-name">end</span>, <span class="py-name">use_astar</span><br>)
+              show_route</span><br><span class="py-name">result</span> = <span class="py-name">manager</span>.<span
+              class="py-call">shortest_route</span>(<br>    <span class="py-name">start</span>, <span
+              class="py-name">end</span>, <span class="py-name">use_astar</span><br>)
           </p>
           <p class="small rise" style="--i:4">Files used by the app</p>
           <div class="file rise" style="--i:5">
@@ -1472,15 +1915,52 @@
           </div>
         </div>
       </div>
-      <aside><b>9:40–10:05</b> · Noreak: Start with python3 main.py. Options 7 and 8 both call show_route. The menu reads the endpoints and
+      <aside><b>9:40–10:05</b> · Noreak: Start with python3 main.py. Options 7 and 8 both call show_route. The menu
+        reads the endpoints and
         passes a Boolean that selects Dijkstra or A*. PathResult brings back the ordered places and distance for
         display. If its path is empty, the menu reports that no open route connects the places. For edits, change_roads
         asks for input and saves the updated manager before printing success. Demonstrate this by restarting and listing
         the edited road.</aside>
     </section>
-    <section id="live-edit" class=""><div class="head"><p class="eyebrow rise">05 · Noreak — Live demonstration</p><h2 class="rise" style="--i:1">Follow one edit from the menu to disk</h2></div><div class="talk-body"><svg class="talk-diagram rise" role="img" aria-label="The menu passes input to the manager, saves to JSON, and reloads edits on restart." viewBox="0 0 1660 230"><path d="M130.0 100H590.0" stroke="#FF8A3D" stroke-width="7"/><text x="360.0" y="70" fill="#8DB4FF" text-anchor="middle" font-size="30">validate fields</text><path d="M590.0 100H1050.0" stroke="#FF8A3D" stroke-width="7"/><text x="820.0" y="70" fill="#8DB4FF" text-anchor="middle" font-size="30">save edit</text><path d="M1050.0 100H1510.0" stroke="#FF8A3D" stroke-width="7"/><text x="1280.0" y="70" fill="#8DB4FF" text-anchor="middle" font-size="30">reload</text><circle cx="130.0" cy="100" r="17" fill="#FF8A3D"/><text x="130.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">Menu</text><circle cx="590.0" cy="100" r="17" fill="#FF8A3D"/><text x="590.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">RoadManager</text><circle cx="1050.0" cy="100" r="17" fill="#FF8A3D"/><text x="1050.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">JSON file</text><circle cx="1510.0" cy="100" r="17" fill="#FF8A3D"/><text x="1510.0" y="174" fill="#EEF1F6" text-anchor="middle" font-size="34">Restart</text></svg><div class="talk-pair"><div class="card"><h3>change_roads · successful save</h3><pre class="code"><span class="py-call">save_roads</span>(<span class="py-name">path</span>, <span class="py-name">updated</span>, <span class="py-name">previous</span>=<span class="py-name">manager</span>)
+    <section id="live-edit" class="">
+      <div class="head">
+        <p class="eyebrow rise">05 · Noreak — Live demonstration</p>
+        <h2 class="rise" style="--i:1">Follow one edit from the menu to disk</h2>
+      </div>
+      <div class="talk-body"><svg class="talk-diagram rise" role="img"
+          aria-label="The menu passes input to the manager, saves to JSON, and reloads edits on restart."
+          viewBox="0 0 1660 230">
+          <path d="M130.0 100H590.0" stroke="#FF8A3D" stroke-width="7" /><text x="360.0" y="70" fill="#8DB4FF"
+            text-anchor="middle" font-size="30">validate fields</text>
+          <path d="M590.0 100H1050.0" stroke="#FF8A3D" stroke-width="7" /><text x="820.0" y="70" fill="#8DB4FF"
+            text-anchor="middle" font-size="30">save edit</text>
+          <path d="M1050.0 100H1510.0" stroke="#FF8A3D" stroke-width="7" /><text x="1280.0" y="70" fill="#8DB4FF"
+            text-anchor="middle" font-size="30">reload</text>
+          <circle cx="130.0" cy="100" r="17" fill="#FF8A3D" /><text x="130.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">Menu</text>
+          <circle cx="590.0" cy="100" r="17" fill="#FF8A3D" /><text x="590.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">RoadManager</text>
+          <circle cx="1050.0" cy="100" r="17" fill="#FF8A3D" /><text x="1050.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">JSON file</text>
+          <circle cx="1510.0" cy="100" r="17" fill="#FF8A3D" /><text x="1510.0" y="174" fill="#EEF1F6"
+            text-anchor="middle" font-size="34">Restart</text>
+        </svg>
+        <div class="talk-pair">
+          <div class="card">
+            <h3>change_roads · successful save</h3>
+            <pre class="code"><span class="py-call">save_roads</span>(<span class="py-name">path</span>, <span class="py-name">updated</span>, <span class="py-name">previous</span>=<span class="py-name">manager</span>)
 <span class="py-call">print</span>(<span class="py-name">message</span>)
-<span class="py-flow">return</span> <span class="py-name">updated</span></pre></div><p class="lead">On a fresh sample, add Home–Airport at 5 km. Find road 18, close it, then restart and check its status.</p></div></div><aside><b>10:05–12:05</b> · Use the live terminal here. Start with the original sample. Add Home to Airport, distance 5, open. Option 3 finds the new ID, and option 8 gives the direct trip. Update ID 18 to closed and show the summary of 17 open and one closed. Restart and list the saved road. If time permits, cancel deletion once and then confirm. Failed saves leave the previous list in the menu.</aside></section>
+<span class="py-flow">return</span> <span class="py-name">updated</span></pre>
+          </div>
+          <p class="lead">On a fresh sample, add Home–Airport at 5 km. Find road 18, close it, then restart and check
+            its status.</p>
+        </div>
+      </div>
+      <aside><b>10:05–12:05</b> · Use the live terminal here. Start with the original sample. Add Home to Airport,
+        distance 5, open. Option 3 finds the new ID, and option 8 gives the direct trip. Update ID 18 to closed and show
+        the summary of 17 open and one closed. Restart and list the saved road. If time permits, cancel deletion once
+        and then confirm. Failed saves leave the previous list in the menu.</aside>
+    </section>
     <section id="python" data-transition="fade" style="display:flex;flex-direction:column;gap:56px">
       <div class="head">
         <p class="eyebrow rise">Advanced Python</p>
@@ -1495,12 +1975,14 @@
         <div class="card rise" style="--i:3">
           <h3>Type hints</h3>
           <p class="small">Every function says what it takes and what it returns</p>
-          <p class="snip"><span class="py-type">dict</span>[<span class="py-type">str</span>, <span class="py-type">dict</span>[<span class="py-type">str</span>, <span class="py-type">float</span>]]</p>
+          <p class="snip"><span class="py-type">dict</span>[<span class="py-type">str</span>, <span
+              class="py-type">dict</span>[<span class="py-type">str</span>, <span class="py-type">float</span>]]</p>
         </div>
         <div class="card rise" style="--i:4">
           <h3>Dataclasses</h3>
           <p class="small">RoadRecord stores a road. PathResult stores a trip.</p>
-          <p class="snip">@<span class="py-call">dataclass</span><br><span class="py-keyword">class</span> <span class="py-type">PathResult</span>:</p>
+          <p class="snip">@<span class="py-call">dataclass</span><br><span class="py-keyword">class</span> <span
+              class="py-type">PathResult</span>:</p>
         </div>
         <div class="card rise" style="--i:5">
           <h3>Queues</h3>
@@ -1510,59 +1992,82 @@
         <div class="card rise" style="--i:6">
           <h3>Context managers</h3>
           <p class="small">Open the JSON file while reading saved records</p>
-          <p class="snip"><span class="py-flow">with</span> <span class="py-name">path</span>.<span class="py-call">open</span>() <span class="py-keyword">as</span> <span class="py-name">file</span>:</p>
+          <p class="snip"><span class="py-flow">with</span> <span class="py-name">path</span>.<span
+              class="py-call">open</span>() <span class="py-keyword">as</span> <span class="py-name">file</span>:</p>
         </div>
         <div class="card rise" style="--i:7">
           <h3>Heaps, dicts and sets</h3>
           <p class="small">The heap selects the next place to explore</p>
-          <p class="snip"><span class="py-module">heapq</span>.<span class="py-call">heappop</span>(<span class="py-name">queue</span>)</p>
+          <p class="snip"><span class="py-module">heapq</span>.<span class="py-call">heappop</span>(<span
+              class="py-name">queue</span>)</p>
         </div>
       </div>
-      <aside><b>12:05–12:35</b> · Point out the road manager, the record dataclass and the priority queue in routes.py. File handling lives
+      <aside><b>12:05–12:35</b> · Point out the road manager, the record dataclass and the priority queue in routes.py.
+        File handling lives
         in storage.py.</aside>
     </section>
-    <section id="workflow" class="light" data-transition="fade"
-      style="display:flex;flex-direction:column;justify-content:space-between">
+    <section id="future" class="light">
       <div class="head">
-        <p class="eyebrow rise">Teamwork and testing</p>
-        <h2 class="rise" style="--i:1">Three modules, one live demo</h2>
+        <p class="eyebrow rise">Team08 · Future implementation</p>
+        <h2 class="rise" style="--i:1">From the shortest route to the fastest route</h2>
       </div>
-      <div class="flow">
-        <div class="stepcard rise" style="--i:2">
-          <p class="n">01</p>
-          <h3>Open the menu</h3>
-          <p class="snip">main.py</p>
+      <div class="talk-body">
+        <div class="grid3">
+          <div class="card rise" style="--i:2">
+            <h3>Graphical interface</h3>
+            <p>Pick the start and destination on a map, change roads with a click and watch both searches run.</p>
+          </div>
+          <div class="card rise" style="--i:3">
+            <h3>Real road challenges</h3>
+            <p>Traffic jams, peak hours, one&#8209;way roads and two&#8209;way roads change which roads we can use and
+              how long they take.</p>
+          </div>
+          <div class="card rise" style="--i:4">
+            <h3>Search by time</h3>
+            <p>Each road costs travel minutes, not kilometers. Compare the fastest route with the shortest one.</p>
+          </div>
         </div>
-        <div class="stepcard rise" style="--i:3">
-          <p class="n">02</p>
-          <h3>Find a route</h3>
-          <p class="snip">routes.py</p>
-        </div>
-        <div class="stepcard rise" style="--i:4">
-          <p class="n">03</p>
-          <h3>Save an edit</h3>
-          <p class="snip">storage.py</p>
-        </div>
-        <div class="stepcard rise" style="--i:5">
-          <p class="n">04</p>
-          <h3>Run the full suite</h3>
-          <p class="snip">python -m unittest -v</p>
-        </div>
-        <div class="stepcard rise" style="--i:6">
-          <p class="n">05</p>
-          <h3>Review results</h3>
-          <p class="snip">TESTING.md</p>
-        </div>
+        <table class="rise" style="--i:5">
+          <thead>
+            <tr>
+              <th>Challenge</th>
+              <th>Today</th>
+              <th>Future</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Traffic jam</td>
+              <td>Close the road</td>
+              <td>Road stays open but takes more minutes</td>
+            </tr>
+            <tr>
+              <td>Peak hour</td>
+              <td>Same cost all day</td>
+              <td>Minutes depend on departure time</td>
+            </tr>
+            <tr>
+              <td>One-way / two-way</td>
+              <td>Every road is two-way</td>
+              <td>Each record stores its direction</td>
+            </tr>
+            <tr>
+              <td>Route cost</td>
+              <td>Kilometers</td>
+              <td>Minutes, with kilometers shown for comparison</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div class="banner rise" style="--i:8">
-        <p class="big orange" style="font-size:120px">13</p>
-        <p class="lead">automated tests cover routing, record edits, restarts and damaged files.</p>
-      </div>
-      <aside><b>12:35–13:00</b> · Run python3 -m unittest -v. The testing table records the expected and observed behavior.</aside>
+      <aside><b>14:30–14:55</b> · These are proposed extensions. First, a graphical interface replaces the text menu, so
+        users click places on the map and see the route drawn. Second, we would model real road conditions. A traffic
+        jam or peak hour does not close a road; it makes the road slower, so each record would store a travel time that
+        changes with traffic and departure time. One-way roads add a direction field, and only permitted connections
+        enter the graph. Finally, the search minimizes minutes instead of kilometers. The shortest route is not always
+        the fastest, so the app would show both the time and the distance of each route. Dijkstra works unchanged with
+        minutes as weights; A*’s estimate must also be in minutes, for example fewest roads left × the fastest road
+        time, and for one-way roads the hop search must follow reversed edges from the destination.</aside>
     </section>
-    <section id="results" class="light"><div class="head"><p class="eyebrow rise">Team08 · Results</p><h2 class="rise" style="--i:1">Both algorithms adapted to the same road edits</h2></div><div class="talk-body"><table><thead><tr><th>Home → Airport scenario</th><th>Dijkstra</th><th>A*</th><th>What changed</th></tr></thead><tbody><tr><td>Original 17 roads</td><td>13.1 km</td><td>13.1 km</td><td>Via School, Library and Hospital</td></tr><tr><td>Close Library–Hospital</td><td>13.3 km</td><td>13.3 km</td><td>Detour through Mall</td></tr><tr><td>Add direct open shortcut¹</td><td>5 km</td><td>5 km</td><td>One road to Airport</td></tr><tr><td>Close that shortcut¹</td><td>13.1 km</td><td>13.1 km</td><td>Original route returns</td></tr></tbody></table><p class="lead">¹ Shortcut scenarios start from a fresh copy of the sample.</p></div><aside><b>13:00–13:50</b> · For the baseline trip, Dijkstra took 10 places from the priority queue and A* took 7. The A* count excludes the preliminary hop calculation, so this measures search order rather than elapsed runtime. The 13 automated tests also check persistence, validation, and damaged data.</aside></section>
-    <section id="limits" class=""><div class="head"><p class="eyebrow rise">Team08 · Limitations</p><h2 class="rise" style="--i:1">What can this map tell us?</h2></div><div class="talk-body"><div class="grid3"><div class="card rise" style="--i:2"><h3>Road model</h3><p>One two-way road per pair of places. The search minimizes kilometers.</p></div><div class="card rise" style="--i:3"><h3>Search cost</h3><p>A* first counts hops from the goal. A very short road anywhere can weaken its estimate.</p></div><div class="card rise" style="--i:4"><h3>Shared data</h3><p>JSON suits a small local map with one editor at a time.</p></div></div><p class="lead">A route with fewer kilometers could still take longer to drive.</p></div><aside><b>13:50–14:30</b> · Explain why one-way streets, travel time and changing traffic would require new data. A* can check fewer places in its main search, but on a small map the initial pass may cost more than it saves. Our results answer the classroom distance question.</aside></section>
-    <section id="future" class="light"><div class="head"><p class="eyebrow rise">Team08 · Future implementation</p><h2 class="rise" style="--i:1">What would we build next?</h2></div><div class="talk-body"><div class="grid3"><div class="card rise" style="--i:2"><h3>Measure both searches</h3><p>Record total runtime, queue removals and A* preparation time across several map sizes.</p></div><div class="card rise" style="--i:3"><h3>Model one-way roads</h3><p>Store direction in each record and add only the permitted connections to the graph.</p></div><div class="card rise" style="--i:4"><h3>Compare time and distance</h3><p>Add travel minutes to each road and let the user choose what to minimize.</p></div></div><p class="lead">Our first experiment would measure when A*’s extra preparation pays off.</p></div><aside><b>14:30–14:55</b> · These are proposed extensions. For the experiment, use identical maps and start–destination pairs, repeat each run and check equal shortest distances. For one-way roads the hop search must follow reversed edges from the destination. For fastest routes, the estimate must also use minutes.</aside></section>
     <section id="closing" class="accent" style="display:flex;flex-direction:column;justify-content:center">
       <div style="display:flex;flex-direction:column;gap:28px;width:720px">
         <p class="eyebrow rise">Route Finder · CS B Final Project</p>
@@ -1611,7 +2116,8 @@
           <animateMotion path="M-810 90 L-630 0 L-450 90 L-270 -90 L0 0" dur="2.4s" begin="0s" />
         </circle>
       </svg>
-      <aside><b>14:55–15:00</b> · Thank you for listening. Happy to take questions, or to run the interactive prototype live.</aside>
+      <aside><b>14:55–15:00</b> · Thank you for listening. Happy to take questions, or to run the interactive prototype
+        live.</aside>
     </section>
   </div>
   <div id="progress"></div>
