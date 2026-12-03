@@ -1,0 +1,20 @@
+Python / Computer Science B (COSC 221) - Final Group Project
+
+Duration: 4 weeks
+Team size: 3-4 students
+Score: 100 points (90 shared project points + 10 individual demonstration points)
+Registration deadline: October 30th 2026
+Final submission deadline: November 26th 2026
+
+Read the attached COSC221_Final_Project_Instructions.pdf for all 8 topic options, required features, the weekly plan, testing checklist, and rubric.
+
+Register your team: https://docs.google.com/spreadsheets/d/1fR_3z6m_68fiOpcKXO32t3_zwR5GSnCe/edit?usp=sharing&ouid=109617070617919951180&rtpof=true&sd=true
+Use your assigned row number as your team name. Multiple teams may choose the same topic.
+
+Submit one ZIP per team through this Canvas assignment. The representative submits for the group. Example filename: COSC221_Team01_FinalProject.zip.
+
+Include source code, a sample data file with at least 10 fictional records, README with all members and setup instructions, testing table, and contribution statement. Do not include virtual environments or downloaded dependency folders.
+
+A command-line interface is sufficient. A graphical interface is optional.
+
+Every member must attend the in-class demonstration and explain their work. A video is not required. Follow the attached PDF rubric. COSC221_Final_Project_Instructions.pdf

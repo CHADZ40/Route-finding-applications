@@ -1,0 +1,1680 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Route Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <style>
+    /* ===== player ===== */
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      background: #05080F;
+      overflow: hidden;
+    }
+
+    #stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: center;
+    }
+
+    #stage>section {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      box-sizing: border-box;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.55s ease, visibility 0s linear 0.55s;
+    }
+
+    #stage>section.active {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.55s ease, visibility 0s;
+      z-index: 1;
+    }
+
+    #stage>section:not(.active) .rise,
+    #stage>section:not(.active) .fade,
+    #stage>section:not(.active) .pop,
+    #stage>section:not(.active) .step,
+    #stage>section:not(.active) .rowin {
+      animation: none;
+    }
+
+    aside {
+      display: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid #D2CBBC;
+    }
+
+    th {
+      font-weight: 700;
+    }
+
+    #progress {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      height: 4px;
+      background: #FF8A3D;
+      width: 0;
+      transition: width 0.4s ease;
+      z-index: 10;
+    }
+
+    #counter {
+      position: fixed;
+      right: 16px;
+      bottom: 12px;
+      font: 600 14px/1 Inter, Arial, sans-serif;
+      color: #8492AB;
+      z-index: 10;
+      opacity: 0.8;
+    }
+
+    #notes {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      width: min(900px, calc(100% - 32px));
+      box-sizing: border-box;
+      padding: 18px 22px;
+      border-radius: 14px;
+      background: rgba(13, 20, 36, 0.94);
+      color: #EEF1F6;
+      font: 18px/1.5 Inter, Arial, sans-serif;
+      z-index: 20;
+      display: none;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    #notes.show {
+      display: block;
+    }
+
+    #notes b {
+      color: #FF8A3D;
+    }
+
+    #help {
+      position: fixed;
+      left: 16px;
+      bottom: 12px;
+      font: 14px/1 Inter, Arial, sans-serif;
+      color: #5C6B85;
+      z-index: 10;
+    }
+
+    /* ===== deck styles ===== */
+    /* Route Finder — shared look. Night-city palette: ink / snow, route orange, explored blue. */
+    section {
+      --i: 0;
+      --s: 0;
+      --d: 0ms;
+      padding: 128px;
+      background: #0D1424;
+      color: #EEF1F6;
+      font-family: 'Inter', Arial, sans-serif;
+      font-size: 32px;
+      line-height: 1.4;
+    }
+
+    section.light {
+      background: #F2F0EA;
+      color: #0D1424;
+    }
+
+    section.accent {
+      background: #FF8A3D;
+      color: #0D1424;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: 'Space Grotesk', Arial, sans-serif;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 160px;
+      font-weight: 700;
+      line-height: 1.0;
+      letter-spacing: -4px;
+    }
+
+    h2 {
+      font-size: 64px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -1px;
+    }
+
+    h3 {
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .head {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #FF8A3D;
+    }
+
+    .light .eyebrow {
+      color: #A8480E;
+    }
+
+    .accent .eyebrow {
+      color: #0D1424;
+    }
+
+    .lead {
+      font-size: 32px;
+      color: #A9B6CC;
+    }
+
+    .light .lead {
+      color: #4A5568;
+    }
+
+    .small {
+      font-size: 24px;
+      line-height: 1.4;
+      color: #A9B6CC;
+    }
+
+    .light .small {
+      color: #4A5568;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    .orange {
+      color: #FF8A3D;
+    }
+
+    .blue {
+      color: #5B8CFF;
+    }
+
+    .red {
+      color: #FF5470;
+    }
+
+    .big {
+      font-family: 'Space Grotesk', Arial, sans-serif;
+      font-size: 160px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -4px;
+    }
+
+    .mid {
+      font-family: 'Space Grotesk', Arial, sans-serif;
+      font-size: 44px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    /* ---------- motion ---------- */
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(32px);
+      }
+    }
+
+    @keyframes fadein {
+      from {
+        opacity: 0;
+      }
+    }
+
+    @keyframes pop {
+      from {
+        opacity: 0;
+        transform: scale(0.3);
+      }
+    }
+
+    @keyframes slidein {
+      from {
+        opacity: 0;
+        transform: translateX(-24px);
+      }
+    }
+
+    @keyframes visit {
+      from {
+        background-color: #2B3956;
+        box-shadow: 0 0 0 0 rgba(91, 140, 255, 0);
+        transform: scale(0.7);
+      }
+    }
+
+    .rise {
+      animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--i) * 110ms + var(--d));
+    }
+
+    .fade {
+      animation: fadein 1s ease both;
+      animation-delay: var(--d);
+    }
+
+    .pop {
+      animation: pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--i) * 70ms + var(--d));
+    }
+
+    .step {
+      animation: visit 0.5s ease-out both;
+      animation-delay: calc(var(--s) * 400ms + 500ms);
+    }
+
+    .rowin {
+      animation: slidein 0.45s ease-out both;
+      animation-delay: calc(var(--s) * 400ms + 500ms);
+    }
+
+    /* ---------- map (1000 x 600 world, pinned at 128,300) ---------- */
+    .roads {
+      position: absolute;
+      left: 128px;
+      top: 300px;
+    }
+
+    .layer {
+      position: absolute;
+      left: 128px;
+      top: 300px;
+      width: 1000px;
+      height: 600px;
+    }
+
+    .node {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      box-sizing: border-box;
+      border-radius: 18px;
+      background: #EEF1F6;
+      border: 6px solid #0D1424;
+    }
+
+    .node.seen {
+      background: #5B8CFF;
+      box-shadow: 0 0 0 10px rgba(91, 140, 255, 0.22);
+    }
+
+    .node.goal {
+      background: #FF8A3D;
+      box-shadow: 0 0 0 10px rgba(255, 138, 61, 0.25);
+    }
+
+    .node.idle {
+      background: #2B3956;
+    }
+
+    .tag {
+      position: absolute;
+      box-sizing: border-box;
+      height: 34px;
+      padding: 0 8px;
+      font-size: 24px;
+      line-height: 34px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+      border-radius: 8px;
+      background: #0D1424;
+      color: #EEF1F6;
+    }
+
+    .tag.idle {
+      color: #8492AB;
+    }
+
+    .km {
+      position: absolute;
+      box-sizing: border-box;
+      width: 64px;
+      height: 34px;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 24px;
+      line-height: 34px;
+      text-align: center;
+      border-radius: 8px;
+      background: #172238;
+      color: #A9B6CC;
+    }
+
+    .flag {
+      position: absolute;
+      box-sizing: border-box;
+      height: 38px;
+      padding: 0 12px;
+      font-size: 24px;
+      line-height: 38px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      border-radius: 19px;
+      background: #FF5470;
+      color: #0D1424;
+    }
+
+    /* ---------- right-hand panel beside a map ---------- */
+    .panel {
+      position: absolute;
+      left: 1192px;
+      top: 300px;
+      width: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .code {
+      padding: 24px 28px;
+      border-radius: 16px;
+      background: #172238;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 24px;
+      line-height: 1.55;
+      color: #EEF1F6;
+    }
+
+    .k {
+      color: #FF8A3D;
+    }
+
+    .str {
+      color: #8DB4FF;
+    }
+
+    .cm {
+      color: #8492AB;
+    }
+
+    .result {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 20px 24px;
+      border-radius: 16px;
+      background: rgba(255, 138, 61, 0.12);
+      border: 2px solid #FF8A3D;
+    }
+
+    .chips {
+      display: flex;
+      gap: 16px;
+    }
+
+    .chip {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: #172238;
+    }
+
+    /* Dijkstra visit list */
+    .visits {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .visit {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 8px;
+      background: #172238;
+    }
+
+    .vname {
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .vkm {
+      font-size: 24px;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      color: #8DB4FF;
+    }
+
+    /* ---------- cards & rows ---------- */
+    .roster {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .member {
+      display: grid;
+      grid-template-columns: 96px 300px 1fr 440px;
+      align-items: center;
+      gap: 24px;
+      padding: 22px 32px;
+      border-radius: 20px;
+      background: #172238;
+    }
+
+    .member .num {
+      font-family: 'Space Grotesk', Arial, sans-serif;
+      font-size: 44px;
+      font-weight: 700;
+      color: #FF8A3D;
+    }
+
+    .member .who {
+      font-family: 'Space Grotesk', Arial, sans-serif;
+      font-size: 44px;
+      font-weight: 700;
+    }
+
+    .member .task {
+      font-size: 32px;
+      color: #A9B6CC;
+    }
+
+    .member .file {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 24px;
+      color: #8DB4FF;
+      text-align: right;
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 32px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 32px;
+      border-radius: 20px;
+      background: #172238;
+    }
+
+    .light .card {
+      background: #E6E2D8;
+    }
+
+    .snip {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 24px;
+      line-height: 1.5;
+      color: #FF8A3D;
+    }
+
+    .light .snip {
+      color: #A8480E;
+    }
+
+    .stats {
+      display: flex;
+      gap: 64px;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* terminal mock */
+    .term {
+      width: 1000px;
+      border-radius: 20px;
+      background: #0D1424;
+      overflow: hidden;
+      box-shadow: 0 30px 60px rgba(13, 20, 36, 0.25);
+    }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 52px;
+      padding: 0 24px;
+      background: #172238;
+    }
+
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 8px;
+      background: #2B3956;
+    }
+
+    .dot.o {
+      background: #FF8A3D;
+    }
+
+    .screen {
+      display: flex;
+      flex-direction: column;
+      padding: 28px 32px;
+    }
+
+    .tl {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 24px;
+      line-height: 1.6;
+      color: #EEF1F6;
+    }
+
+    .tl.dim {
+      color: #8492AB;
+    }
+
+    .files {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .file {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 20px 24px;
+      border-radius: 16px;
+      background: #E6E2D8;
+      border-left: 6px solid #FF8A3D;
+    }
+
+    /* workflow */
+    .flow {
+      display: flex;
+      gap: 24px;
+    }
+
+    .stepcard {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 28px 24px;
+      border-radius: 20px;
+      background: #E6E2D8;
+    }
+
+    .stepcard .n {
+      font-family: 'Space Grotesk', Arial, sans-serif;
+      font-size: 44px;
+      font-weight: 700;
+      color: #A8480E;
+    }
+
+    .banner {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      padding: 28px 36px;
+      border-radius: 20px;
+      background: #0D1424;
+      color: #EEF1F6;
+    }
+
+    .banner .lead {
+      color: #A9B6CC;
+    }
+
+    .bar .small {
+      color: #A9B6CC;
+    }
+
+    .accent .small,
+    .accent .lead {
+      color: #0D1424;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="stage">
+    <section id="cover" data-transition="fade"
+      style="display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,#0D1424,#111C33)">
+      <svg aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0">
+        <path
+          d="M80 0V1080M160 0V1080M240 0V1080M320 0V1080M400 0V1080M480 0V1080M560 0V1080M640 0V1080M720 0V1080M800 0V1080M880 0V1080M960 0V1080M1040 0V1080M1120 0V1080M1200 0V1080M1280 0V1080M1360 0V1080M1440 0V1080M1520 0V1080M1600 0V1080M1680 0V1080M1760 0V1080M1840 0V1080M0 80H1920M0 160H1920M0 240H1920M0 320H1920M0 400H1920M0 480H1920M0 560H1920M0 640H1920M0 720H1920M0 800H1920M0 880H1920M0 960H1920M0 1040H1920"
+          stroke="#16213A" stroke-width="2" fill="none" />
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:28px;width:720px">
+        <p class="eyebrow rise" style="--i:0">CS B Final Project · Data Structures &amp; Advanced Python</p>
+        <h1 class="rise" style="--i:1">Route<br>Finder</h1>
+        <p class="lead rise" style="--i:2">Shortest paths through a weighted city graph with Dijkstra and A*</p>
+        <p class="small rise" style="--i:3">Seth · Menghour · Kheang · Noreak · Raboth</p>
+      </div>
+      <svg class="fade" aria-label="Sample City map: an orange route draws from Home to the Airport" width="900"
+        height="540" viewBox="0 0 900 540" style="position:absolute;left:892px;top:290px;--d:200ms">
+        <g stroke="#2B3956" stroke-width="6" stroke-linecap="round">
+          <line x1="45" y1="495" x2="225" y2="405" />
+          <line x1="45" y1="495" x2="135" y2="225" />
+          <line x1="225" y1="405" x2="405" y2="495" />
+          <line x1="225" y1="405" x2="135" y2="225" />
+          <line x1="225" y1="405" x2="405" y2="225" />
+          <line x1="405" y1="495" x2="585" y2="315" />
+          <line x1="405" y1="495" x2="855" y2="405" />
+          <line x1="135" y1="225" x2="315" y2="45" />
+          <line x1="135" y1="225" x2="405" y2="225" />
+          <line x1="405" y1="225" x2="585" y2="315" />
+          <line x1="405" y1="225" x2="315" y2="45" />
+          <line x1="315" y1="45" x2="585" y2="45" />
+          <line x1="585" y1="45" x2="585" y2="315" />
+          <line x1="585" y1="45" x2="765" y2="135" />
+          <line x1="585" y1="315" x2="765" y2="135" />
+          <line x1="585" y1="315" x2="855" y2="405" />
+          <line x1="765" y1="135" x2="855" y2="405" />
+        </g>
+        <path d="M45 495 L225 405 L405 495 L585 315 L855 405" fill="none" stroke="#FF8A3D" stroke-opacity="0.2"
+          stroke-width="28" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1000"
+          stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1000;0" dur="2.4s" begin="0s" />
+        </path>
+        <path d="M45 495 L225 405 L405 495 L585 315 L855 405" fill="none" stroke="#FF8A3D" stroke-width="9"
+          stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1000" stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1000;0" dur="2.4s" begin="0s" />
+        </path>
+        <g fill="#EEF1F6" stroke="#0D1424" stroke-width="5">
+          <circle cx="225" cy="405" r="13" />
+          <circle cx="405" cy="495" r="13" />
+          <circle cx="135" cy="225" r="13" />
+          <circle cx="405" cy="225" r="13" />
+          <circle cx="585" cy="315" r="13" />
+          <circle cx="315" cy="45" r="13" />
+          <circle cx="585" cy="45" r="13" />
+          <circle cx="765" cy="135" r="13" />
+        </g>
+        <circle cx="45" cy="495" r="17" fill="#FF8A3D" stroke="#0D1424" stroke-width="5" />
+        <circle cx="855" cy="405" r="17" fill="#FF8A3D" stroke="#0D1424" stroke-width="5" />
+        <circle cx="855" cy="405" r="36" fill="none" stroke="#FF8A3D" stroke-width="3" stroke-opacity="0.5">
+          <animate attributeName="r" values="17;17;17;36" dur="3.2s" begin="0s" />
+        </circle>
+        <circle cx="855" cy="405" r="9" fill="#FFF3E8">
+          <animateMotion path="M-810 90 L-630 0 L-450 90 L-270 -90 L0 0" dur="2.4s" begin="0s" />
+        </circle>
+      </svg>
+      <aside>Hi everyone, we are presenting Route Finder: a simplified Google Maps written in Python. It finds the
+        shortest route between two places on a city map. Watch the orange line: that is the shortest route from Home to
+        the Airport, found by our code. Team: Seth, Menghour, Kheang, Noreak and Raboth.</aside>
+    </section>
+    <section id="problem" class="light" data-transition="fade"
+      style="display:flex;flex-direction:column;justify-content:space-between">
+      <div class="head">
+        <p class="eyebrow rise">The problem</p>
+        <h2 class="rise" style="--i:1;width:1300px">What is the shortest way from Home to the Airport?</h2>
+        <p class="lead rise" style="--i:2;width:1200px;margin-top:16px">Like a simplified Google Maps: places are nodes,
+          roads are edges, and every edge is weighted by its distance in km.</p>
+      </div>
+      <div class="stats">
+        <div class="stat rise" style="--i:3;flex:1">
+          <p class="big" style="color:#A8480E">10</p>
+          <p class="small">locations in Sample City</p>
+        </div>
+        <div class="stat rise" style="--i:4;flex:1">
+          <p class="big">17</p>
+          <p class="small">two-way roads with distances</p>
+        </div>
+        <div class="stat rise" style="--i:5;flex:1">
+          <p class="big">2</p>
+          <p class="small">search algorithms: Dijkstra and A*</p>
+        </div>
+        <div class="stat rise" style="--i:6;flex:1">
+          <p class="big">41</p>
+          <p class="small">unit tests across five members</p>
+        </div>
+      </div>
+      <aside>The question every map app answers: what is the shortest way from A to B? Our Sample City has 10 locations
+        and 17 two-way roads, each with a distance in km. We solve it two ways, Dijkstra and A*, and we check every part
+        with unit tests.</aside>
+    </section>
+    <section id="team" data-transition="fade" style="display:flex;flex-direction:column;gap:56px">
+      <div class="head">
+        <p class="eyebrow rise">The team</p>
+        <h2 class="rise" style="--i:1">Five members, one route finder</h2>
+      </div>
+      <div class="roster">
+        <div class="member rise" style="--i:2">
+          <p class="num">01</p>
+          <p class="who">Seth</p>
+          <p class="task">Graph class and data loading</p>
+          <p class="file">member1_graph.py</p>
+        </div>
+        <div class="member rise" style="--i:3">
+          <p class="num">02</p>
+          <p class="who">Menghour</p>
+          <p class="task">Dijkstra’s algorithm</p>
+          <p class="file">member2_dijkstra.py</p>
+        </div>
+        <div class="member rise" style="--i:4">
+          <p class="num">03</p>
+          <p class="who">Kheang</p>
+          <p class="task">A* and performance comparison</p>
+          <p class="file">member3_astar.py</p>
+        </div>
+        <div class="member rise" style="--i:5">
+          <p class="num">04</p>
+          <p class="who">Noreak</p>
+          <p class="task">Visualization and user interface</p>
+          <p class="file">member4_visualization.py</p>
+        </div>
+        <div class="member rise" style="--i:6">
+          <p class="num">05</p>
+          <p class="who">Raboth</p>
+          <p class="task">Road blocking and traffic</p>
+          <p class="file">member5_road_blocking.py</p>
+        </div>
+      </div>
+      <aside>Each member owns one file in study_case and one matching test file in test_case. Everything plugs together
+        in demonstration/main.py.</aside>
+    </section>
+    <section id="graph" data-transition="fade">
+      <div class="head">
+        <p class="eyebrow rise">01 · Seth — Graph class</p>
+        <h2 class="rise" style="--i:1">The city becomes a weighted graph</h2>
+      </div>
+      <svg class="roads fade" aria-label="Sample City roads" width="1000" height="600" viewBox="0 0 1000 600"
+        style="--d:100ms">
+        <g stroke="#2B3956" stroke-width="6" stroke-linecap="round">
+          <line x1="50" y1="550" x2="250" y2="450" />
+          <line x1="50" y1="550" x2="150" y2="250" />
+          <line x1="250" y1="450" x2="450" y2="550" />
+          <line x1="250" y1="450" x2="150" y2="250" />
+          <line x1="250" y1="450" x2="450" y2="250" />
+          <line x1="450" y1="550" x2="650" y2="350" />
+          <line x1="450" y1="550" x2="950" y2="450" />
+          <line x1="150" y1="250" x2="350" y2="50" />
+          <line x1="150" y1="250" x2="450" y2="250" />
+          <line x1="450" y1="250" x2="650" y2="350" />
+          <line x1="450" y1="250" x2="350" y2="50" />
+          <line x1="350" y1="50" x2="650" y2="50" />
+          <line x1="650" y1="50" x2="650" y2="350" />
+          <line x1="650" y1="50" x2="850" y2="150" />
+          <line x1="650" y1="350" x2="850" y2="150" />
+          <line x1="650" y1="350" x2="950" y2="450" />
+          <line x1="850" y1="150" x2="950" y2="450" />
+        </g>
+      </svg>
+      <div class="layer fade" style="--d:1100ms">
+        <p class="km" style="left:118px;top:483px">2.7</p>
+        <p class="km" style="left:68px;top:383px">4.2</p>
+        <p class="km" style="left:318px;top:483px">3.2</p>
+        <p class="km" style="left:168px;top:333px">2.5</p>
+        <p class="km" style="left:318px;top:333px">4.3</p>
+        <p class="km" style="left:518px;top:433px">3.4</p>
+        <p class="km" style="left:668px;top:483px">8.2</p>
+        <p class="km" style="left:218px;top:133px">3.4</p>
+        <p class="km" style="left:268px;top:233px">3.9</p>
+        <p class="km" style="left:518px;top:283px">2.5</p>
+        <p class="km" style="left:368px;top:133px">2.7</p>
+        <p class="km" style="left:468px;top:33px">3.9</p>
+        <p class="km" style="left:618px;top:183px">3.6</p>
+        <p class="km" style="left:718px;top:83px">2.5</p>
+        <p class="km" style="left:718px;top:233px">3.7</p>
+        <p class="km" style="left:768px;top:383px">3.8</p>
+        <p class="km" style="left:868px;top:283px">3.5</p>
+      </div>
+      <div class="layer">
+        <div class="node pop" style="left:32px;top:532px;--i:0;--d:300ms"></div>
+        <div class="node pop" style="left:232px;top:432px;--i:1;--d:300ms"></div>
+        <div class="node pop" style="left:432px;top:532px;--i:2;--d:300ms"></div>
+        <div class="node pop" style="left:132px;top:232px;--i:3;--d:300ms"></div>
+        <div class="node pop" style="left:432px;top:232px;--i:4;--d:300ms"></div>
+        <div class="node pop" style="left:632px;top:332px;--i:5;--d:300ms"></div>
+        <div class="node pop" style="left:332px;top:32px;--i:6;--d:300ms"></div>
+        <div class="node pop" style="left:632px;top:32px;--i:7;--d:300ms"></div>
+        <div class="node pop" style="left:832px;top:132px;--i:8;--d:300ms"></div>
+        <div class="node pop" style="left:932px;top:432px;--i:9;--d:300ms"></div>
+      </div>
+      <div class="layer fade" style="--d:700ms">
+        <p class="tag" style="left:5px;top:576px;width:90px">Home</p>
+        <p class="tag" style="left:195px;top:476px;width:110px">School</p>
+        <p class="tag" style="left:390px;top:576px;width:120px">Library</p>
+        <p class="tag" style="left:42px;top:234px;width:80px">Park</p>
+        <p class="tag" style="left:470px;top:196px;width:80px">Mall</p>
+        <p class="tag" style="left:492px;top:342px;width:130px">Hospital</p>
+        <p class="tag" style="left:290px;top:-8px;width:120px">Station</p>
+        <p class="tag" style="left:590px;top:-8px;width:120px">Museum</p>
+        <p class="tag" style="left:878px;top:134px;width:130px">Stadium</p>
+        <p class="tag" style="left:890px;top:476px;width:120px">Airport</p>
+      </div>
+      <div class="panel">
+        <p class="small rise" style="--i:2">Adjacency list: <span class="orange">dict[str, dict[str, float]]</span></p>
+        <p class="code rise" style="--i:3"><span class="cm"># sample_map.json → Graph</span><br>graph =
+          load_sample_graph()<br><br>graph.neighbors(<span class="str">"Home"</span>)<br><span class="cm"># {"School":
+            2.7, "Park": 4.2}</span><br><br>graph.add_road(<span class="str">"A"</span>, <span class="str">"B"</span>,
+          3.2)<br><span class="cm"># two-way road, weight ≥ 0</span></p>
+        <div class="chips rise" style="--i:4">
+          <div class="chip">
+            <p class="mid">10</p>
+            <p class="small">locations</p>
+          </div>
+          <div class="chip">
+            <p class="mid">17</p>
+            <p class="small">roads</p>
+          </div>
+          <div class="chip">
+            <p class="mid">km</p>
+            <p class="small">edge weights</p>
+          </div>
+        </div>
+      </div>
+      <aside>Seth built the Graph class. The map in sample_map.json is loaded into an adjacency list: every location
+        maps to its neighbours and the distance to each. Roads are two-way, and weights can never be negative, which is
+        exactly what Dijkstra needs. Each location also stores x and y coordinates, which A* and the visualizer use.
+      </aside>
+    </section>
+    <section id="dijkstra" data-transition="fade">
+      <div class="head">
+        <p class="eyebrow rise">02 · Menghour — Dijkstra’s algorithm</p>
+        <h2 class="rise" style="--i:1">Dijkstra settles the closest place first</h2>
+      </div>
+      <svg class="roads"
+        aria-label="Sample City: Dijkstra visits all 10 locations, then the shortest route Home, School, Library, Hospital, Airport is drawn"
+        width="1000" height="600" viewBox="0 0 1000 600">
+        <g stroke="#2B3956" stroke-width="6" stroke-linecap="round">
+          <line x1="50" y1="550" x2="250" y2="450" />
+          <line x1="50" y1="550" x2="150" y2="250" />
+          <line x1="250" y1="450" x2="450" y2="550" />
+          <line x1="250" y1="450" x2="150" y2="250" />
+          <line x1="250" y1="450" x2="450" y2="250" />
+          <line x1="450" y1="550" x2="650" y2="350" />
+          <line x1="450" y1="550" x2="950" y2="450" />
+          <line x1="150" y1="250" x2="350" y2="50" />
+          <line x1="150" y1="250" x2="450" y2="250" />
+          <line x1="450" y1="250" x2="650" y2="350" />
+          <line x1="450" y1="250" x2="350" y2="50" />
+          <line x1="350" y1="50" x2="650" y2="50" />
+          <line x1="650" y1="50" x2="650" y2="350" />
+          <line x1="650" y1="50" x2="850" y2="150" />
+          <line x1="650" y1="350" x2="850" y2="150" />
+          <line x1="650" y1="350" x2="950" y2="450" />
+          <line x1="850" y1="150" x2="950" y2="450" />
+        </g>
+        <path d="M50 550 L250 450 L450 550 L650 350 L950 450" fill="none" stroke="#FF8A3D" stroke-opacity="0.2"
+          stroke-width="30" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1100"
+          stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1100;1100;1100;1100;1100;0" dur="5.8s" begin="0s" />
+        </path>
+        <path d="M50 550 L250 450 L450 550 L650 350 L950 450" fill="none" stroke="#FF8A3D" stroke-width="10"
+          stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1100" stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1100;1100;1100;1100;1100;0" dur="5.8s" begin="0s" />
+        </path>
+      </svg>
+      <div class="layer">
+        <div class="node seen step" style="left:32px;top:532px;--s:0"></div>
+        <div class="node seen step" style="left:232px;top:432px;--s:1"></div>
+        <div class="node seen step" style="left:132px;top:232px;--s:2"></div>
+        <div class="node seen step" style="left:432px;top:532px;--s:3"></div>
+        <div class="node seen step" style="left:432px;top:232px;--s:4"></div>
+        <div class="node seen step" style="left:332px;top:32px;--s:5"></div>
+        <div class="node seen step" style="left:632px;top:332px;--s:6"></div>
+        <div class="node seen step" style="left:632px;top:32px;--s:7"></div>
+        <div class="node seen step" style="left:832px;top:132px;--s:8"></div>
+        <div class="node goal step" style="left:932px;top:432px;--s:9"></div>
+      </div>
+      <div class="layer">
+        <p class="tag" style="left:5px;top:576px;width:90px">Home</p>
+        <p class="tag" style="left:195px;top:476px;width:110px">School</p>
+        <p class="tag" style="left:390px;top:576px;width:120px">Library</p>
+        <p class="tag" style="left:42px;top:234px;width:80px">Park</p>
+        <p class="tag" style="left:470px;top:196px;width:80px">Mall</p>
+        <p class="tag" style="left:492px;top:342px;width:130px">Hospital</p>
+        <p class="tag" style="left:290px;top:-8px;width:120px">Station</p>
+        <p class="tag" style="left:590px;top:-8px;width:120px">Museum</p>
+        <p class="tag" style="left:878px;top:134px;width:130px">Stadium</p>
+        <p class="tag" style="left:890px;top:476px;width:120px">Airport</p>
+      </div>
+      <div class="panel">
+        <div class="visits">
+          <div class="visit rowin" style="--s:0">
+            <p class="vname">1 · Home</p>
+            <p class="vkm">0.0 km</p>
+          </div>
+          <div class="visit rowin" style="--s:1">
+            <p class="vname">2 · School</p>
+            <p class="vkm">2.7 km</p>
+          </div>
+          <div class="visit rowin" style="--s:2">
+            <p class="vname">3 · Park</p>
+            <p class="vkm">4.2 km</p>
+          </div>
+          <div class="visit rowin" style="--s:3">
+            <p class="vname">4 · Library</p>
+            <p class="vkm">5.9 km</p>
+          </div>
+          <div class="visit rowin" style="--s:4">
+            <p class="vname">5 · Mall</p>
+            <p class="vkm">7.0 km</p>
+          </div>
+          <div class="visit rowin" style="--s:5">
+            <p class="vname">6 · Station</p>
+            <p class="vkm">7.6 km</p>
+          </div>
+          <div class="visit rowin" style="--s:6">
+            <p class="vname">7 · Hospital</p>
+            <p class="vkm">9.3 km</p>
+          </div>
+          <div class="visit rowin" style="--s:7">
+            <p class="vname">8 · Museum</p>
+            <p class="vkm">11.5 km</p>
+          </div>
+          <div class="visit rowin" style="--s:8">
+            <p class="vname">9 · Stadium</p>
+            <p class="vkm">13.0 km</p>
+          </div>
+          <div class="visit rowin" style="--s:9">
+            <p class="vname">10 · Airport</p>
+            <p class="vkm">13.1 km</p>
+          </div>
+        </div>
+        <div class="result rise" style="--d:5400ms">
+          <p class="mid orange">13.1 km</p>
+          <p class="small">Home → School → Library → Hospital → Airport · 10 locations visited</p>
+        </div>
+      </div>
+      <aside>Menghour built Dijkstra with a min-heap from heapq. The heap always pops the closest unsettled location, so
+        places light up in order of distance from Home: School at 2.7 km, Park at 4.2, Library at 5.9 and so on. When
+        the Airport is popped we stop and walk the previous links back to get the route: Home, School, Library,
+        Hospital, Airport, 13.1 km. Dijkstra had to settle all 10 locations to be sure.</aside>
+    </section>
+    <section id="astar" data-transition="fade">
+      <div class="head">
+        <p class="eyebrow rise">03 · Kheang — A* search</p>
+        <h2 class="rise" style="--i:1">A* aims at the goal and skips the far side</h2>
+      </div>
+      <svg class="roads"
+        aria-label="Sample City: A* visits 7 locations, skipping Station, Museum and Stadium, and finds the same route"
+        width="1000" height="600" viewBox="0 0 1000 600">
+        <g stroke="#2B3956" stroke-width="6" stroke-linecap="round">
+          <line x1="50" y1="550" x2="250" y2="450" />
+          <line x1="50" y1="550" x2="150" y2="250" />
+          <line x1="250" y1="450" x2="450" y2="550" />
+          <line x1="250" y1="450" x2="150" y2="250" />
+          <line x1="250" y1="450" x2="450" y2="250" />
+          <line x1="450" y1="550" x2="650" y2="350" />
+          <line x1="450" y1="550" x2="950" y2="450" />
+          <line x1="150" y1="250" x2="350" y2="50" />
+          <line x1="150" y1="250" x2="450" y2="250" />
+          <line x1="450" y1="250" x2="650" y2="350" />
+          <line x1="450" y1="250" x2="350" y2="50" />
+          <line x1="350" y1="50" x2="650" y2="50" />
+          <line x1="650" y1="50" x2="650" y2="350" />
+          <line x1="650" y1="50" x2="850" y2="150" />
+          <line x1="650" y1="350" x2="850" y2="150" />
+          <line x1="650" y1="350" x2="950" y2="450" />
+          <line x1="850" y1="150" x2="950" y2="450" />
+        </g>
+        <g stroke="#5B8CFF" stroke-opacity="0.45" stroke-width="3" stroke-dasharray="4 12" stroke-linecap="round">
+          <line x1="50" y1="550" x2="950" y2="450" />
+          <line x1="250" y1="450" x2="950" y2="450" />
+          <line x1="150" y1="250" x2="950" y2="450" />
+          <line x1="450" y1="250" x2="950" y2="450" />
+          <line x1="650" y1="350" x2="950" y2="450" />
+          <line x1="350" y1="50" x2="950" y2="450" />
+          <line x1="650" y1="50" x2="950" y2="450" />
+          <line x1="850" y1="150" x2="950" y2="450" />
+        </g>
+        <path d="M50 550 L250 450 L450 550 L650 350 L950 450" fill="none" stroke="#FF8A3D" stroke-opacity="0.2"
+          stroke-width="30" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1100"
+          stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1100;1100;1100;0" dur="4.5s" begin="0s" />
+        </path>
+        <path d="M50 550 L250 450 L450 550 L650 350 L950 450" fill="none" stroke="#FF8A3D" stroke-width="10"
+          stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1100" stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1100;1100;1100;0" dur="4.5s" begin="0s" />
+        </path>
+      </svg>
+      <div class="layer">
+        <div class="node seen step" style="left:32px;top:532px;--s:0"></div>
+        <div class="node seen step" style="left:232px;top:432px;--s:1"></div>
+        <div class="node seen step" style="left:432px;top:532px;--s:2"></div>
+        <div class="node seen step" style="left:432px;top:232px;--s:3"></div>
+        <div class="node seen step" style="left:132px;top:232px;--s:4"></div>
+        <div class="node seen step" style="left:632px;top:332px;--s:5"></div>
+        <div class="node goal step" style="left:932px;top:432px;--s:6"></div>
+        <div class="node idle" style="left:332px;top:32px"></div>
+        <div class="node idle" style="left:632px;top:32px"></div>
+        <div class="node idle" style="left:832px;top:132px"></div>
+      </div>
+      <div class="layer">
+        <p class="tag" style="left:5px;top:576px;width:90px">Home</p>
+        <p class="tag" style="left:195px;top:476px;width:110px">School</p>
+        <p class="tag" style="left:390px;top:576px;width:120px">Library</p>
+        <p class="tag" style="left:42px;top:234px;width:80px">Park</p>
+        <p class="tag" style="left:470px;top:196px;width:80px">Mall</p>
+        <p class="tag" style="left:492px;top:342px;width:130px">Hospital</p>
+        <p class="tag idle" style="left:290px;top:-8px;width:120px">Station</p>
+        <p class="tag idle" style="left:590px;top:-8px;width:120px">Museum</p>
+        <p class="tag idle" style="left:878px;top:134px;width:130px">Stadium</p>
+        <p class="tag" style="left:890px;top:476px;width:120px">Airport</p>
+      </div>
+      <div class="panel">
+        <p class="code rise" style="--i:2">f(n) = g(n) + <span class="blue">h(n)</span><br><span class="cm">g: km driven
+            from Home</span><br><span class="cm">h: straight line to Airport</span></p>
+        <div class="stats" style="gap:48px">
+          <div class="stat rise" style="--i:3;flex:1">
+            <p class="big" style="color:#8492AB">10</p>
+            <p class="small">visited by Dijkstra</p>
+          </div>
+          <div class="stat rise" style="--i:4;flex:1">
+            <p class="big orange">7</p>
+            <p class="small">visited by A*</p>
+          </div>
+        </div>
+        <div class="result rise" style="--d:3600ms">
+          <p class="mid">Same 13.1 km route</p>
+          <p class="small">The straight line never overestimates a road, so A* still finds the true shortest path.</p>
+        </div>
+      </div>
+      <aside>Kheang built A*. It adds a guess, h, to the distance driven so far: the straight-line distance to the
+        Airport, shown by the dashed blue lines. That pulls the search toward the goal. Station, Museum and Stadium are
+        never visited. A* settles 7 locations instead of 10 and returns the exact same 13.1 km route, because a straight
+        line can never be longer than a real road.</aside>
+    </section>
+    <section id="benchmark" class="light" data-transition="fade" style="display:flex;flex-direction:column;gap:56px">
+      <div class="head">
+        <p class="eyebrow rise">03 · Kheang — Performance comparison</p>
+        <h2 class="rise" style="--i:1">A* searches less of a 40 × 40 grid city</h2>
+      </div>
+      <div style="display:flex;gap:48px">
+        <div class="rise" style="--i:2;display:flex;flex-direction:column;gap:16px;width:480px">
+          <p class="small"><b>Dijkstra</b> floods outward in every direction</p>
+          <svg
+            aria-label="Illustration: Dijkstra's explored area grows as a circle from the start until it covers the whole grid"
+            width="480" height="480" viewBox="0 0 480 480">
+            <defs>
+              <clipPath id="clipd">
+                <rect width="480" height="480" rx="24" />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#clipd)">
+              <rect width="480" height="480" fill="#E6E2D8" />
+              <path
+                d="M40 0V480M80 0V480M120 0V480M160 0V480M200 0V480M240 0V480M280 0V480M320 0V480M360 0V480M400 0V480M440 0V480M0 40H480M0 80H480M0 120H480M0 160H480M0 200H480M0 240H480M0 280H480M0 320H480M0 360H480M0 400H480M0 440H480"
+                stroke="#D2CBBC" stroke-width="2" fill="none" />
+              <circle cx="40" cy="40" r="640" fill="#5B8CFF" fill-opacity="0.3">
+                <animate attributeName="r" values="0;640" dur="2.8s" begin="0s" />
+              </circle>
+              <path d="M40 40 H120 V120 H200 V200 H280 V280 H360 V360 H440 V440" fill="none" stroke="#E2671C"
+                stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="800"
+                stroke-dashoffset="0">
+                <animate attributeName="stroke-dashoffset" values="800;800;0" dur="4s" begin="0s" />
+              </path>
+              <circle cx="40" cy="40" r="14" fill="#E2671C" stroke="#F2F0EA" stroke-width="4" />
+              <circle cx="440" cy="440" r="14" fill="#E2671C" stroke="#F2F0EA" stroke-width="4" />
+            </g>
+          </svg>
+        </div>
+        <div class="rise" style="--i:3;display:flex;flex-direction:column;gap:16px;width:480px">
+          <p class="small"><b>A*</b> beams toward the goal</p>
+          <svg aria-label="Illustration: A*'s explored area is a narrow band from the start to the goal" width="480"
+            height="480" viewBox="0 0 480 480">
+            <defs>
+              <clipPath id="clipa">
+                <rect width="480" height="480" rx="24" />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#clipa)">
+              <rect width="480" height="480" fill="#E6E2D8" />
+              <path
+                d="M40 0V480M80 0V480M120 0V480M160 0V480M200 0V480M240 0V480M280 0V480M320 0V480M360 0V480M400 0V480M440 0V480M0 40H480M0 80H480M0 120H480M0 160H480M0 200H480M0 240H480M0 280H480M0 320H480M0 360H480M0 400H480M0 440H480"
+                stroke="#D2CBBC" stroke-width="2" fill="none" />
+              <line x1="40" y1="40" x2="440" y2="440" stroke="#5B8CFF" stroke-opacity="0.3" stroke-width="150"
+                stroke-linecap="round" stroke-dasharray="566 900" stroke-dashoffset="0">
+                <animate attributeName="stroke-dashoffset" values="566;0" dur="2.8s" begin="0s" />
+              </line>
+              <path d="M40 40 H120 V120 H200 V200 H280 V280 H360 V360 H440 V440" fill="none" stroke="#E2671C"
+                stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="800"
+                stroke-dashoffset="0">
+                <animate attributeName="stroke-dashoffset" values="800;800;0" dur="4s" begin="0s" />
+              </path>
+              <circle cx="40" cy="40" r="14" fill="#E2671C" stroke="#F2F0EA" stroke-width="4" />
+              <circle cx="440" cy="440" r="14" fill="#E2671C" stroke="#F2F0EA" stroke-width="4" />
+            </g>
+          </svg>
+        </div>
+        <div class="rise" style="--i:4;display:flex;flex-direction:column;gap:20px;width:592px;margin-left:16px">
+          <p class="small"><b>Benchmark</b> · Dijkstra / A* · 5 runs each</p>
+          <table style="font-size:24px;color:#0D1424">
+            <tr>
+              <th style="width:40%">Route</th>
+              <th style="width:30%">Visited</th>
+              <th style="width:30%">Avg ms</th>
+            </tr>
+            <tr>
+              <td>0,0 → 39,39</td>
+              <td>[__] / [__]</td>
+              <td>[__] / [__]</td>
+            </tr>
+            <tr>
+              <td>0,0 → 20,20</td>
+              <td>[__] / [__]</td>
+              <td>[__] / [__]</td>
+            </tr>
+            <tr>
+              <td>10,5 → 30,35</td>
+              <td>[__] / [__]</td>
+              <td>[__] / [__]</td>
+            </tr>
+            <tr>
+              <td>39,0 → 0,39</td>
+              <td>[__] / [__]</td>
+              <td>[__] / [__]</td>
+            </tr>
+            <tr>
+              <td>5,5 → 8,9</td>
+              <td>[__] / [__]</td>
+              <td>[__] / [__]</td>
+            </tr>
+          </table>
+          <p class="small">Same shortest distance every time; the difference is how much of the city each one explores.
+            The <b>@timed</b> decorator measures each run.</p>
+        </div>
+      </div>
+      <aside>To make the comparison meaningful, Kheang generates a random 40 by 40 grid city with 1,600 locations. The
+        two pictures are an illustration of the idea: Dijkstra spreads out like a circle, A* stays in a band pointed at
+        the goal. The table holds the real benchmark from python demonstration/main.py: locations visited and average
+        milliseconds over 5 runs. Fill in the numbers after running it.</aside>
+    </section>
+    <section id="blocking" data-transition="fade">
+      <div class="head">
+        <p class="eyebrow rise">04 · Raboth — Road blocking</p>
+        <h2 class="rise" style="--i:1">A closed road forces a detour</h2>
+      </div>
+      <svg class="roads"
+        aria-label="Sample City: the Library to Hospital road is closed; the new route goes Home, School, Mall, Hospital, Airport"
+        width="1000" height="600" viewBox="0 0 1000 600">
+        <g stroke="#2B3956" stroke-width="6" stroke-linecap="round">
+          <line x1="50" y1="550" x2="250" y2="450" />
+          <line x1="50" y1="550" x2="150" y2="250" />
+          <line x1="250" y1="450" x2="450" y2="550" />
+          <line x1="250" y1="450" x2="150" y2="250" />
+          <line x1="250" y1="450" x2="450" y2="250" />
+          <line x1="450" y1="550" x2="950" y2="450" />
+          <line x1="150" y1="250" x2="350" y2="50" />
+          <line x1="150" y1="250" x2="450" y2="250" />
+          <line x1="450" y1="250" x2="650" y2="350" />
+          <line x1="450" y1="250" x2="350" y2="50" />
+          <line x1="350" y1="50" x2="650" y2="50" />
+          <line x1="650" y1="50" x2="650" y2="350" />
+          <line x1="650" y1="50" x2="850" y2="150" />
+          <line x1="650" y1="350" x2="850" y2="150" />
+          <line x1="650" y1="350" x2="950" y2="450" />
+          <line x1="850" y1="150" x2="950" y2="450" />
+        </g>
+        <path d="M50 550 L250 450 L450 550 L650 350 L950 450" fill="none" stroke="#A9B6CC" stroke-opacity="0.45"
+          stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 14" />
+        <line x1="450" y1="550" x2="650" y2="350" stroke="#FF5470" stroke-width="8" stroke-linecap="round"
+          stroke-dasharray="16 14" />
+        <path d="M50 550 L250 450 L450 250 L650 350 L950 450" fill="none" stroke="#FF8A3D" stroke-opacity="0.2"
+          stroke-width="30" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1100"
+          stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1100;1100;0" dur="2.8s" begin="0s" />
+        </path>
+        <path d="M50 550 L250 450 L450 250 L650 350 L950 450" fill="none" stroke="#FF8A3D" stroke-width="10"
+          stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1100" stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1100;1100;0" dur="2.8s" begin="0s" />
+        </path>
+      </svg>
+      <div class="layer">
+        <div class="node goal" style="left:32px;top:532px"></div>
+        <div class="node" style="left:232px;top:432px"></div>
+        <div class="node" style="left:432px;top:532px"></div>
+        <div class="node" style="left:132px;top:232px"></div>
+        <div class="node" style="left:432px;top:232px"></div>
+        <div class="node" style="left:632px;top:332px"></div>
+        <div class="node" style="left:332px;top:32px"></div>
+        <div class="node" style="left:632px;top:32px"></div>
+        <div class="node" style="left:832px;top:132px"></div>
+        <div class="node goal" style="left:932px;top:432px"></div>
+      </div>
+      <div class="layer">
+        <p class="tag" style="left:5px;top:576px;width:90px">Home</p>
+        <p class="tag" style="left:195px;top:476px;width:110px">School</p>
+        <p class="tag" style="left:390px;top:576px;width:120px">Library</p>
+        <p class="tag" style="left:42px;top:234px;width:80px">Park</p>
+        <p class="tag" style="left:470px;top:196px;width:80px">Mall</p>
+        <p class="tag" style="left:492px;top:342px;width:130px">Hospital</p>
+        <p class="tag" style="left:290px;top:-8px;width:120px">Station</p>
+        <p class="tag" style="left:590px;top:-8px;width:120px">Museum</p>
+        <p class="tag" style="left:878px;top:134px;width:130px">Stadium</p>
+        <p class="tag" style="left:890px;top:476px;width:120px">Airport</p>
+        <p class="flag pop" style="left:492px;top:431px;width:116px;--d:300ms">Closed</p>
+      </div>
+      <div class="panel">
+        <p class="code rise" style="--i:2"><span class="k">with</span> blocked_roads(graph,
+          [<br>&#160;&#160;&#160;&#160;(<span class="str">"Library"</span>, <span
+            class="str">"Hospital"</span>)]):<br>&#160;&#160;&#160;&#160;route =
+          dijkstra(graph,<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="str">"Home"</span>, <span
+            class="str">"Airport"</span>)<br><span class="cm"># road is restored on exit</span></p>
+        <div class="result rise" style="--d:1600ms">
+          <p class="mid"><span style="color:#8492AB">13.1</span> → <span class="orange">13.3 km</span></p>
+          <p class="small">+0.2 km, 1.5% longer<br>Home → School → Mall → Hospital → Airport</p>
+        </div>
+        <p class="small rise" style="--d:1900ms">The context manager reopens the road even if the search fails, so the
+          map is never left broken.</p>
+      </div>
+      <aside>Raboth handles the real world. Here we close the middle road of the best route, Library to Hospital. The
+        blocked_roads context manager removes it, Dijkstra re-routes through the Mall, and the new route is 13.3 km:
+        only 0.2 km longer. When the with block ends, the road is put back automatically, even if something goes wrong
+        inside.</aside>
+    </section>
+    <section id="traffic" data-transition="fade">
+      <div class="head">
+        <p class="eyebrow rise">04 · Raboth — Traffic simulation</p>
+        <h2 class="rise" style="--i:1">Traffic raises a road’s cost and the route moves</h2>
+      </div>
+      <svg class="roads"
+        aria-label="Sample City: heavy traffic triples the Home to School road; the new route goes Home, Park, Mall, Hospital, Airport"
+        width="1000" height="600" viewBox="0 0 1000 600">
+        <g stroke="#2B3956" stroke-width="6" stroke-linecap="round">
+          <line x1="50" y1="550" x2="150" y2="250" />
+          <line x1="250" y1="450" x2="450" y2="550" />
+          <line x1="250" y1="450" x2="150" y2="250" />
+          <line x1="250" y1="450" x2="450" y2="250" />
+          <line x1="450" y1="550" x2="650" y2="350" />
+          <line x1="450" y1="550" x2="950" y2="450" />
+          <line x1="150" y1="250" x2="350" y2="50" />
+          <line x1="150" y1="250" x2="450" y2="250" />
+          <line x1="450" y1="250" x2="650" y2="350" />
+          <line x1="450" y1="250" x2="350" y2="50" />
+          <line x1="350" y1="50" x2="650" y2="50" />
+          <line x1="650" y1="50" x2="650" y2="350" />
+          <line x1="650" y1="50" x2="850" y2="150" />
+          <line x1="650" y1="350" x2="850" y2="150" />
+          <line x1="650" y1="350" x2="950" y2="450" />
+          <line x1="850" y1="150" x2="950" y2="450" />
+        </g>
+        <path d="M250 450 L450 550 L650 350" fill="none" stroke="#A9B6CC" stroke-opacity="0.45" stroke-width="6"
+          stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 14" />
+        <line x1="50" y1="550" x2="250" y2="450" stroke="#FF5470" stroke-opacity="0.3" stroke-width="28"
+          stroke-linecap="round" />
+        <line x1="50" y1="550" x2="250" y2="450" stroke="#FF5470" stroke-width="10" stroke-linecap="round" />
+        <path d="M50 550 L150 250 L450 250 L650 350 L950 450" fill="none" stroke="#FF8A3D" stroke-opacity="0.2"
+          stroke-width="30" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1200"
+          stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1200;1200;0" dur="2.8s" begin="0s" />
+        </path>
+        <path d="M50 550 L150 250 L450 250 L650 350 L950 450" fill="none" stroke="#FF8A3D" stroke-width="10"
+          stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1200" stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1200;1200;0" dur="2.8s" begin="0s" />
+        </path>
+      </svg>
+      <div class="layer">
+        <div class="node goal" style="left:32px;top:532px"></div>
+        <div class="node" style="left:232px;top:432px"></div>
+        <div class="node" style="left:432px;top:532px"></div>
+        <div class="node" style="left:132px;top:232px"></div>
+        <div class="node" style="left:432px;top:232px"></div>
+        <div class="node" style="left:632px;top:332px"></div>
+        <div class="node" style="left:332px;top:32px"></div>
+        <div class="node" style="left:632px;top:32px"></div>
+        <div class="node" style="left:832px;top:132px"></div>
+        <div class="node goal" style="left:932px;top:432px"></div>
+      </div>
+      <div class="layer">
+        <p class="tag" style="left:5px;top:576px;width:90px">Home</p>
+        <p class="tag" style="left:195px;top:476px;width:110px">School</p>
+        <p class="tag" style="left:390px;top:576px;width:120px">Library</p>
+        <p class="tag" style="left:42px;top:234px;width:80px">Park</p>
+        <p class="tag" style="left:470px;top:196px;width:80px">Mall</p>
+        <p class="tag" style="left:492px;top:342px;width:130px">Hospital</p>
+        <p class="tag" style="left:290px;top:-8px;width:120px">Station</p>
+        <p class="tag" style="left:590px;top:-8px;width:120px">Museum</p>
+        <p class="tag" style="left:878px;top:134px;width:130px">Stadium</p>
+        <p class="tag" style="left:890px;top:476px;width:120px">Airport</p>
+        <p class="flag pop" style="left:84px;top:516px;width:150px;--d:300ms">Traffic ×3</p>
+      </div>
+      <div class="panel">
+        <p class="code rise" style="--i:2">slowed = apply_traffic(graph,<br>&#160;&#160;&#160;&#160;{(<span
+            class="str">"Home"</span>, <span class="str">"School"</span>): 3.0})<br><span class="cm"># 2.7 km now costs
+            8.1 km</span><br><span class="cm"># returns a copy of the map</span></p>
+        <div class="result rise" style="--d:1600ms">
+          <p class="mid"><span style="color:#8492AB">13.1</span> → <span class="orange">14.4 km</span></p>
+          <p class="small">Home → Park → Mall → Hospital → Airport</p>
+        </div>
+        <p class="small rise" style="--d:1900ms">Factors must be ≥ 1: traffic only slows you down, which also keeps the
+          A* straight-line guess valid.</p>
+      </div>
+      <aside>Traffic does not close a road, it makes it slower. apply_traffic returns a copy of the map with Home to
+        School three times as costly: 2.7 km becomes 8.1. Dijkstra now prefers Home, Park, Mall, Hospital, Airport at
+        14.4 km. The original map is untouched. Factors below 1 are rejected so A* stays correct.</aside>
+    </section>
+    <section id="prototype" class="light" data-transition="fade" style="display:flex;flex-direction:column;gap:56px">
+      <div class="head">
+        <p class="eyebrow rise">05 · Noreak — Visualization and interface</p>
+        <h2 class="rise" style="--i:1">One command runs the whole demo</h2>
+      </div>
+      <div style="display:flex;gap:64px;align-items:flex-start">
+        <div class="term rise" style="--i:2">
+          <div class="bar">
+            <div class="dot o"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <p class="small" style="margin-left:16px">Route Finder prototype</p>
+          </div>
+          <div class="screen">
+            <p class="tl rise" style="--i:3"><span class="orange">$</span> python demonstration/main.py --interactive
+            </p>
+            <p class="tl dim rise" style="--i:4">&#160;&#160;1) List
+              locations&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;4) Block a road</p>
+            <p class="tl dim rise" style="--i:5">&#160;&#160;2) Route with Dijkstra&#160;&#160;&#160;&#160;&#160;5)
+              Reopen all roads</p>
+            <p class="tl dim rise" style="--i:6">&#160;&#160;3) Route with
+              A*&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;6) Show map</p>
+            <p class="tl dim rise" style="--i:7">&#160;&#160;0) Exit</p>
+            <p class="tl rise" style="--i:8">&#160;&#160;Choose: <span class="orange">2</span></p>
+            <p class="tl rise" style="--i:9">&#160;&#160;From: <span class="orange">Home</span></p>
+            <p class="tl rise" style="--i:10">&#160;&#160;To:&#160;&#160;&#160;<span class="orange">Airport</span></p>
+            <p class="tl rise" style="--i:12">[Dijkstra] Home -&gt; School -&gt; Library -&gt; Hospital -&gt; Airport
+            </p>
+            <p class="tl rise" style="--i:13;color:#8DB4FF">&#160;&#160;&#160;&#160;distance: 13.1 km | stops: 5 |
+              locations visited: 10</p>
+          </div>
+        </div>
+        <div class="files" style="flex:1">
+          <p class="small rise" style="--i:4">Graphs saved to <b>demonstration/output/</b> with networkx + matplotlib
+          </p>
+          <div class="file rise" style="--i:5">
+            <p class="small mono" style="color:#0D1424">1_map.png</p>
+            <p class="small">The whole Sample City map</p>
+          </div>
+          <div class="file rise" style="--i:6">
+            <p class="small mono" style="color:#0D1424">2_shortest_route.png</p>
+            <p class="small">Home → Airport, 13.1 km</p>
+          </div>
+          <div class="file rise" style="--i:7">
+            <p class="small mono" style="color:#0D1424">3_blocked_route.png</p>
+            <p class="small">The detour around the closed road</p>
+          </div>
+          <div class="file rise" style="--i:8">
+            <p class="small mono" style="color:#0D1424">4_performance.png</p>
+            <p class="small">Dijkstra vs A* on the 40 × 40 grid</p>
+          </div>
+        </div>
+      </div>
+      <aside>Noreak built the visual side. python demonstration/main.py runs every member’s part in order and saves four
+        graphs with networkx and matplotlib. With --interactive you get a menu: list locations, route with Dijkstra or
+        A*, block and reopen roads, and show the map. Good moment for a live demo.</aside>
+    </section>
+    <section id="python" data-transition="fade" style="display:flex;flex-direction:column;gap:56px">
+      <div class="head">
+        <p class="eyebrow rise">Advanced Python</p>
+        <h2 class="rise" style="--i:1">The Python features behind the project</h2>
+      </div>
+      <div class="grid3">
+        <div class="card rise" style="--i:2">
+          <h3>Classes</h3>
+          <p class="small">Graph wraps the adjacency list with add, remove and copy</p>
+          <p class="snip">class Graph:</p>
+        </div>
+        <div class="card rise" style="--i:3">
+          <h3>Type hints</h3>
+          <p class="small">Every function says what it takes and what it returns</p>
+          <p class="snip">dict[str, dict[str, float]]</p>
+        </div>
+        <div class="card rise" style="--i:4">
+          <h3>Dataclasses</h3>
+          <p class="small">Location, PathResult and ComparisonRow hold the results</p>
+          <p class="snip">@dataclass<br>class PathResult:</p>
+        </div>
+        <div class="card rise" style="--i:5">
+          <h3>Decorators</h3>
+          <p class="small">@timed wraps a search and returns the result plus seconds</p>
+          <p class="snip">run = timed(dijkstra)</p>
+        </div>
+        <div class="card rise" style="--i:6">
+          <h3>Context managers</h3>
+          <p class="small">blocked_roads closes roads and always reopens them</p>
+          <p class="snip">with blocked_roads(g, roads):</p>
+        </div>
+        <div class="card rise" style="--i:7">
+          <h3>Heaps, dicts and sets</h3>
+          <p class="small">heapq is the priority queue; sets track settled places</p>
+          <p class="snip">heapq.heappop(heap)</p>
+        </div>
+      </div>
+      <aside>Beyond the algorithms, the course asked for advanced Python. We use a custom Graph class, type hints
+        everywhere, dataclasses for results, the @timed decorator for benchmarks, the blocked_roads context manager, and
+        the core data structures: heapq as the priority queue, dictionaries for the adjacency list and sets for visited
+        locations.</aside>
+    </section>
+    <section id="workflow" class="light" data-transition="fade"
+      style="display:flex;flex-direction:column;justify-content:space-between">
+      <div class="head">
+        <p class="eyebrow rise">Teamwork and testing</p>
+        <h2 class="rise" style="--i:1">Five files, five test suites, one demo</h2>
+      </div>
+      <div class="flow">
+        <div class="stepcard rise" style="--i:2">
+          <p class="n">01</p>
+          <h3>A branch per member</h3>
+          <p class="snip">member2-dijkstra</p>
+        </div>
+        <div class="stepcard rise" style="--i:3">
+          <p class="n">02</p>
+          <h3>Work in your own file</h3>
+          <p class="snip">study_case/</p>
+        </div>
+        <div class="stepcard rise" style="--i:4">
+          <p class="n">03</p>
+          <h3>Write your own tests</h3>
+          <p class="snip">test_case/</p>
+        </div>
+        <div class="stepcard rise" style="--i:5">
+          <p class="n">04</p>
+          <h3>Run the full suite</h3>
+          <p class="snip">python -m unittest -v</p>
+        </div>
+        <div class="stepcard rise" style="--i:6">
+          <p class="n">05</p>
+          <h3>Pull request into main</h3>
+          <p class="snip">→ main</p>
+        </div>
+      </div>
+      <div class="banner rise" style="--i:8">
+        <p class="big orange" style="font-size:120px">41</p>
+        <p class="lead">unit tests check every member’s work, and <b style="color:#EEF1F6">python demonstration/main.py
+            --test</b> runs them all in one go.</p>
+      </div>
+      <aside>We split the project so nobody blocked anyone else. Each member worked on a branch, in their own study
+        file, with their own test file. Public function names stayed fixed because main.py and other members import
+        them. Before every pull request we ran the full suite. In total there are 41 unit tests.</aside>
+    </section>
+    <section id="closing" class="accent" style="display:flex;flex-direction:column;justify-content:center">
+      <div style="display:flex;flex-direction:column;gap:28px;width:720px">
+        <p class="eyebrow rise">Route Finder · CS B Final Project</p>
+        <h1 class="rise" style="--i:1">Thank<br>you</h1>
+        <h2 class="rise" style="--i:2">Questions?</h2>
+        <p class="small rise" style="--i:3">Seth · Menghour · Kheang · Noreak · Raboth</p>
+      </div>
+      <svg class="fade" aria-label="Sample City map with the route from Home to the Airport" width="900" height="540"
+        viewBox="0 0 900 540" style="position:absolute;left:892px;top:290px;--d:200ms">
+        <g stroke="#0D1424" stroke-opacity="0.22" stroke-width="6" stroke-linecap="round">
+          <line x1="45" y1="495" x2="225" y2="405" />
+          <line x1="45" y1="495" x2="135" y2="225" />
+          <line x1="225" y1="405" x2="405" y2="495" />
+          <line x1="225" y1="405" x2="135" y2="225" />
+          <line x1="225" y1="405" x2="405" y2="225" />
+          <line x1="405" y1="495" x2="585" y2="315" />
+          <line x1="405" y1="495" x2="855" y2="405" />
+          <line x1="135" y1="225" x2="315" y2="45" />
+          <line x1="135" y1="225" x2="405" y2="225" />
+          <line x1="405" y1="225" x2="585" y2="315" />
+          <line x1="405" y1="225" x2="315" y2="45" />
+          <line x1="315" y1="45" x2="585" y2="45" />
+          <line x1="585" y1="45" x2="585" y2="315" />
+          <line x1="585" y1="45" x2="765" y2="135" />
+          <line x1="585" y1="315" x2="765" y2="135" />
+          <line x1="585" y1="315" x2="855" y2="405" />
+          <line x1="765" y1="135" x2="855" y2="405" />
+        </g>
+        <path d="M45 495 L225 405 L405 495 L585 315 L855 405" fill="none" stroke="#0D1424" stroke-width="9"
+          stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1000" stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1000;0" dur="2.4s" begin="0s" />
+        </path>
+        <g fill="#F2F0EA" stroke="#0D1424" stroke-width="5">
+          <circle cx="225" cy="405" r="13" />
+          <circle cx="405" cy="495" r="13" />
+          <circle cx="135" cy="225" r="13" />
+          <circle cx="405" cy="225" r="13" />
+          <circle cx="585" cy="315" r="13" />
+          <circle cx="315" cy="45" r="13" />
+          <circle cx="585" cy="45" r="13" />
+          <circle cx="765" cy="135" r="13" />
+        </g>
+        <circle cx="45" cy="495" r="17" fill="#0D1424" />
+        <circle cx="855" cy="405" r="17" fill="#0D1424" />
+        <circle cx="855" cy="405" r="9" fill="#F2F0EA">
+          <animateMotion path="M-810 90 L-630 0 L-450 90 L-270 -90 L0 0" dur="2.4s" begin="0s" />
+        </circle>
+      </svg>
+      <aside>Thank you for listening. Happy to take questions, or to run the interactive prototype live.</aside>
+    </section>
+  </div>
+  <div id="progress"></div>
+  <div id="counter"></div>
+  <div id="help">← → navigate · N notes · F fullscreen · R replay</div>
+  <div id="notes"></div>
+  <script>
+    (function () {
+      var stage = document.getElementById('stage');
+      var slides = Array.prototype.slice.call(stage.querySelectorAll(':scope > section'));
+      var progress = document.getElementById('progress');
+      var counter = document.getElementById('counter');
+      var notes = document.getElementById('notes');
+      var current = -1;
+
+      function fit() {
+        var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+      }
+
+      function restartSvg(section) {
+        section.querySelectorAll('svg').forEach(function (svg) {
+          if (svg.ownerSVGElement) return;
+          try { svg.setCurrentTime(0); svg.unpauseAnimations(); } catch (e) { }
+        });
+      }
+
+      function go(n) {
+        n = Math.max(0, Math.min(slides.length - 1, n));
+        if (n === current) return;
+        if (current >= 0) slides[current].classList.remove('active');
+        current = n;
+        var sec = slides[current];
+        void sec.offsetWidth;
+        sec.classList.add('active');
+        restartSvg(sec);
+        progress.style.width = ((current + 1) / slides.length * 100) + '%';
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        var aside = sec.querySelector('aside');
+        notes.innerHTML = '<b>Notes · slide ' + (current + 1) + '</b><br>' + (aside ? aside.innerHTML : '—');
+        if (location.hash !== '#' + (current + 1)) history.replaceState(null, '', '#' + (current + 1));
+      }
+
+      function next() { go(current + 1); }
+      function prev() { go(current - 1); }
+      function replay() { var c = current; slides[c].classList.remove('active'); current = -1; go(c); }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        switch (e.key) {
+          case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter': e.preventDefault(); next(); break;
+          case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': e.preventDefault(); prev(); break;
+          case 'Home': go(0); break;
+          case 'End': go(slides.length - 1); break;
+          case 'n': case 'N': notes.classList.toggle('show'); break;
+          case 'r': case 'R': replay(); break;
+          case 'f': case 'F':
+            if (!document.fullscreenElement) { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+            else { document.exitFullscreen && document.exitFullscreen(); }
+            break;
+        }
+      });
+
+      document.addEventListener('click', function (e) {
+        if (e.target.closest('#notes')) return;
+        if (e.clientX < window.innerWidth / 3) prev(); else next();
+      });
+
+      var touchX = null;
+      document.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+      document.addEventListener('touchend', function (e) {
+        if (touchX === null) return;
+        var dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); }
+        touchX = null;
+      });
+
+      window.addEventListener('resize', fit);
+      window.addEventListener('hashchange', function () {
+        var h = parseInt(location.hash.slice(1), 10);
+        if (h) go(h - 1);
+      });
+
+      slides.forEach(function (s) { s.querySelectorAll('svg').forEach(function (svg) { try { svg.pauseAnimations(); } catch (e) { } }); });
+      fit();
+      var start = parseInt(location.hash.slice(1), 10);
+      go(start ? start - 1 : 0);
+    })();
+  </script>
+</body>
+
+</html>

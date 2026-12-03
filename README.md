@@ -1,100 +1,50 @@
 # Route Finder
 
-A Python route-finding application, similar to a simplified Google Maps,
-that calculates the shortest path between two locations. The map is modeled
-as a weighted graph where locations are nodes and roads are edges weighted
-by distance (km).
+**Team08 · COSC 221 · Route Finding**
 
-## Features
-- Weighted graph stored as an adjacency list
-- Dijkstra's algorithm using a min-heap priority queue (`heapq`)
-- A* search with a straight-line (Euclidean) heuristic
-- Performance comparison of Dijkstra vs A* on a large random grid city
-- Road blocking and traffic simulation (re-routing around closed roads)
-- Route visualization with `networkx` and `matplotlib`
-- Interactive command-line prototype
+Find the shortest trip between two places in a fictional town. Each road has an ID, two endpoints, a distance in kilometers, and an open or closed status. Closing a road takes it out of route searches until you reopen it.
 
-## Data Structures and Concepts
-- Graph (adjacency list: `dict[str, dict[str, float]]`)
-- Priority queue / min-heap (`heapq`)
-- Dictionaries and sets
+## Run the app
 
-## Advanced Python Used
-- Object-oriented design with a custom `Graph` class
-- Type hints
-- Dataclasses (`Location`, `PathResult`, `ComparisonRow`)
-- Decorators (`@timed` for benchmarking)
-- Context managers (`blocked_roads` temporarily closes roads)
-- Unit testing with `unittest`
+Open a terminal in the project folder, or in the folder where you extracted the ZIP. Use Python 3.10 or newer. Everything runs with the Python standard library.
 
-## Project Structure
-
-```
-Final-project/
-├── study_case/                      # each member builds their own task here
-│   ├── data/sample_map.json         # 10-location "Sample City" map
-│   ├── member1_graph.py             # Graph class and data loading
-│   ├── member2_dijkstra.py          # Dijkstra's algorithm
-│   ├── member3_astar.py             # A* and performance comparison
-│   ├── member4_visualization.py     # Visualization and user interface
-│   └── member5_road_blocking.py     # Road blocking and traffic simulation
-├── test_case/                       # tests to check each member's work
-│   ├── test_member1_graph.py
-│   ├── test_member2_dijkstra.py
-│   ├── test_member3_astar.py
-│   ├── test_member4_visualization.py
-│   └── test_member5_road_blocking.py
-├── demonstration/
-│   ├── main.py                      # runs everything: results, graphs, prototype
-│   └── output/                      # generated PNG graphs (git-ignored)
-├── requirements.txt
-├── LICENSE
-└── README.md
+```sh
+python3 main.py
 ```
 
-## Getting Started
-Requires Python 3.10 or newer.
+On Windows, you can use `py main.py`. Enter a menu number and press Enter. The first run opens the 17 sample roads. The first successful edit creates `roads.json` in the current folder. Later edits save immediately, and the same command reopens your work. To practice with an empty list, run `python3 main.py --data practice.json` with a new filename.
 
-    git clone <your-repo-url>
-    cd Final-project
-    pip install -r requirements.txt
+## Try it in class
 
-Run everything from the project root:
+Use a freshly extracted copy for this 5–7 minute walkthrough.
 
-    python demonstration/main.py                 # full demonstration + graphs
-    python demonstration/main.py --no-show       # same, but only save the PNGs
-    python demonstration/main.py --interactive   # interactive route-finder prototype
-    python demonstration/main.py --test          # run every test case
+1. Choose **7**. Enter `Home` and `Airport`. The shortest trip is Home → School → Library → Hospital → Airport, **13.1 km**.
+2. Choose **2**. Add a road from `Home` to `Airport`, enter `5` km, and press Enter to accept `open`. Choose **3** and search for `airport` to see the new road, ID **18**. Choose **8** to run A* between the same places. The direct trip is **5 km**.
+3. Choose **4** and enter ID `18`. Press Enter for the two endpoints and distance, then enter `closed`. Choose **6** to see **17 open roads, 1 closed road, and 62 km of open roads**. Choose **7** again for Home to Airport. The trip returns to **13.1 km**.
+4. Choose **0**, restart, and choose **1**. Road 18 still shows as closed. Choose **5** and enter `18`. Press Enter to cancel. Repeat and enter `yes` to delete it.
 
-    python -m unittest -v                                    # all tests
-    python -m unittest test_case.test_member2_dijkstra -v    # one member's tests
+## How the code works
 
-## What the Demonstration Shows
-1. The Sample City map printed as an adjacency list
-2. Shortest route Home → Airport with Dijkstra, plus distances to every location
-3. The same route with A*, and a benchmark on a 40×40 grid city (time and locations visited)
-4. A blocked road on the best route and the detour found around it, plus a traffic example
-5. Graphs saved to `demonstration/output/`:
-   `1_map.png`, `2_shortest_route.png`, `3_blocked_route.png`, `4_performance.png`
+| File | What it does |
+|---|---|
+| `main.py` | Displays the menu, reads input, confirms deletions, and shows results. |
+| `routes.py` | Defines `RoadRecord` and `RoadManager`. The manager keeps roads in a dictionary keyed by ID so edits and deletions can look up the exact road. |
+| `storage.py` | Loads JSON and saves each edit. It finishes writing a temporary file before replacing the working copy. If the saved data is damaged, it reports the problem and preserves the file. |
+| `data/sample_map.json` | Holds the 17 fictional roads used on the first run. |
+| `test_routes.py` and `TESTING.md` | The menu tests and their observed results. Run `python3 -m unittest -v` to repeat them. |
 
-## Team Workflow
-1. Work only in your own file in `study_case/` and your own test file in `test_case/`.
-2. Keep the public function names the same — other members and `main.py` import them.
-3. Before pushing, run your tests and the full suite: `python -m unittest -v`.
-4. Run `python demonstration/main.py` to make sure everything still works together.
-5. Use a branch per member (e.g. `member2-dijkstra`) and open a pull request into `main`.
+For a route search, the manager connects places that share an open road. Dijkstra explores the shortest distance traveled so far. A* adds a lower bound on the distance still to travel. It counts the fewest roads left to reach the destination and multiplies by the length of the shortest open road. On the sample trip to Airport, the estimate from School is two roads × 2.5 km = 5 km. Adding the 2.7 km already traveled gives School a priority of 7.7 km. Both searches work with newly entered places.
 
-## Team
-| Member | Task | Study case | Test case |
-|---|---|---|---|
-| Seth | Graph class and data loading | `member1_graph.py` | `test_member1_graph.py` |
-| Menghour | Dijkstra's algorithm | `member2_dijkstra.py` | `test_member2_dijkstra.py` |
-| Kheang | A* and performance comparison | `member3_astar.py` | `test_member3_astar.py` |
-| Noreak | Visualization and user interface | `member4_visualization.py` | `test_member4_visualization.py` |
-| Raboth | Road blocking and traffic simulation | `member5_road_blocking.py` | `test_member5_road_blocking.py` |
+## Team contributions
 
-## Course
-Computer Science B: Data Structures and Advanced Python
+| Member | Contribution documented in the group project |
+|---|---|
+| Tith Thearaseth | Graph representation and loading the sample map |
+| Heng Raboth | Road closures and finding detours |
+| Sokhom Menghour (representative) | Dijkstra's shortest-path algorithm |
+| Lim Sokheang | A* search and the original algorithm comparison |
+| Soth Seihaknoreak | Command-line interface and the original map visualization |
 
-## License
-MIT — see [LICENSE](LICENSE).
+## Known limitations
+
+Roads run in both directions, with one road per pair of places. Trips use the distances entered by the group. Removing the last road that mentions a place also removes it from route searches. The JSON file is intended for one editor at a time.

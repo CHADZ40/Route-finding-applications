@@ -1,0 +1,124 @@
+{
+  "next_id": 18,
+  "roads": [
+    {
+      "id": 1,
+      "from": "Home",
+      "to": "School",
+      "distance": 2.7,
+      "closed": false
+    },
+    {
+      "id": 2,
+      "from": "Home",
+      "to": "Park",
+      "distance": 4.2,
+      "closed": false
+    },
+    {
+      "id": 3,
+      "from": "School",
+      "to": "Library",
+      "distance": 3.2,
+      "closed": false
+    },
+    {
+      "id": 4,
+      "from": "School",
+      "to": "Park",
+      "distance": 2.5,
+      "closed": false
+    },
+    {
+      "id": 5,
+      "from": "School",
+      "to": "Mall",
+      "distance": 4.3,
+      "closed": false
+    },
+    {
+      "id": 6,
+      "from": "Library",
+      "to": "Hospital",
+      "distance": 3.4,
+      "closed": false
+    },
+    {
+      "id": 7,
+      "from": "Library",
+      "to": "Airport",
+      "distance": 8.2,
+      "closed": false
+    },
+    {
+      "id": 8,
+      "from": "Park",
+      "to": "Station",
+      "distance": 3.4,
+      "closed": false
+    },
+    {
+      "id": 9,
+      "from": "Park",
+      "to": "Mall",
+      "distance": 3.9,
+      "closed": false
+    },
+    {
+      "id": 10,
+      "from": "Mall",
+      "to": "Hospital",
+      "distance": 2.5,
+      "closed": false
+    },
+    {
+      "id": 11,
+      "from": "Mall",
+      "to": "Station",
+      "distance": 2.7,
+      "closed": false
+    },
+    {
+      "id": 12,
+      "from": "Station",
+      "to": "Museum",
+      "distance": 3.9,
+      "closed": false
+    },
+    {
+      "id": 13,
+      "from": "Museum",
+      "to": "Hospital",
+      "distance": 3.6,
+      "closed": false
+    },
+    {
+      "id": 14,
+      "from": "Museum",
+      "to": "Stadium",
+      "distance": 2.5,
+      "closed": false
+    },
+    {
+      "id": 15,
+      "from": "Hospital",
+      "to": "Stadium",
+      "distance": 3.7,
+      "closed": false
+    },
+    {
+      "id": 16,
+      "from": "Hospital",
+      "to": "Airport",
+      "distance": 3.8,
+      "closed": false
+    },
+    {
+      "id": 17,
+      "from": "Stadium",
+      "to": "Airport",
+      "distance": 3.5,
+      "closed": false
+    }
+  ]
+}

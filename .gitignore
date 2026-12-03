@@ -13,9 +13,6 @@ htmlcov/
 venv/
 env/
 
-# Generated demonstration graphs
-demonstration/output/
-
 # Editors / OS
 .vscode/
 .idea/
@@ -25,3 +22,6 @@ Thumbs.db
 
 # Jupyter
 .ipynb_checkpoints/
+
+/roads.json
+/practice.json
